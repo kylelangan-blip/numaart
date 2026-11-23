@@ -1,0 +1,1034 @@
+<meta name="dash-one-writer">
+<style>
+.fz { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-variant-numeric: tabular-nums; }
+.fz h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.fz h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.fz h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.fz-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.fz-lede { margin: 0; max-width: 72ch; line-height: 1.55; }
+.fz-meta { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fz-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
+.fz-ctl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fz-ctl label, .fz-ctl .fz-ctl-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+.fz-ctl select { max-width: 100%; }
+.fz-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.fz-seg button { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border: 0; background: transparent; color: var(--color-fg-muted); cursor: pointer; }
+.fz-seg button + button { border-left: 1px solid var(--color-border-line); }
+.fz-seg button[aria-pressed="true"] { background: var(--color-panel); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.fz-seg button:focus-visible, .fz th button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.fz-section { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.fz-section > p { margin: 0; color: var(--color-fg-muted); max-width: 72ch; }
+.fz-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+.fz-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fz-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+.fz-tile-value { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.fz-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2rem; line-height: 1.1; }
+.fz-unit { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fz-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-height: 1.2em; }
+.fz-chg { font-size: var(--cds-font-size-caption); min-height: 1.2em; }
+.fz-good { color: var(--color-ok); }
+.fz-bad { color: var(--color-bad); }
+.fz-flat { color: var(--color-fg-muted); }
+.fz-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+.fz-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.fz-card > p { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fz-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.fz-sw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: var(--cds-chart-muted); }
+.fz-sw-box { height: 10px; width: 10px; }
+.fz-chart { position: relative; min-height: 210px; }
+.fz-chart svg { display: block; overflow: visible; }
+.fz-chart text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); }
+.fz-chart .fz-end { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.fz-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 5; display: flex; flex-direction: column; gap: 2px; }
+.fz-tip b { font-weight: var(--cds-font-weight-medium); }
+.fz-tip .fz-tip-muted { color: var(--cds-text-secondary); }
+.fz-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+.fz-rank { position: relative; min-height: 260px; }
+.fz-heat { position: relative; min-height: 260px; overflow-x: auto; }
+.fz-tablewrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.fz table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.fz th, .fz td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+.fz th:nth-child(-n+2), .fz td:nth-child(-n+2) { text-align: left; }
+.fz th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); vertical-align: bottom; background: var(--color-panel); }
+.fz th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+.fz th[aria-sort="ascending"] button::after { content: " ↑"; }
+.fz th[aria-sort="descending"] button::after { content: " ↓"; }
+.fz tr.fz-total td { font-weight: var(--cds-font-weight-medium); background: var(--color-panel); }
+.fz tr.fz-sel td { background: var(--color-panel); }
+.fz details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+.fz summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.fz details dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-sm); max-width: 80ch; }
+.fz details dt { font-weight: var(--cds-font-weight-medium); margin-top: var(--cds-gap-sm); }
+.fz details dd { margin: 0; color: var(--color-fg-muted); line-height: 1.5; }
+.fz details ul { color: var(--color-fg-muted); line-height: 1.5; max-width: 80ch; padding-left: 1.2em; }
+.fz-heat text, .fz-rank text, .fz-dumb text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); }
+.fz-rank .fz-end, .fz-dumb .fz-end { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.fz-dumb { position: relative; min-height: 180px; }
+.fz-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--cds-chart-muted); }
+.fz-subhead { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 0; }
+.fz-finding { margin: 0; max-width: 72ch; line-height: 1.55; }
+@media print {
+  .fz svg { max-width: 100% !important; height: auto !important; }
+  .fz-heat, .fz-tablewrap { overflow: visible !important; }
+  .fz-tip { display: none !important; }
+  .fz-tablewrap table { font-size: 8px; table-layout: auto; }
+  .fz-tablewrap th, .fz-tablewrap td { padding: 4px 5px; }
+  .fz-tablewrap th { white-space: normal; }
+  .fz-card, .fz-tile { break-inside: avoid; }
+  .fz-seg button { padding: 4px 8px; }
+}
+</style>
+
+<div class="fz" data-read lang="en">
+  <header class="fz-head" id="overview">
+    <h1>Fitzgerald service communication per closed RO</h1>
+    <p class="fz-lede">Over the last 90 days Fitzgerald's two Rockville service rooftops closed <b data-draw="lede-ros" data-source="ro" data-field="ros" data-where="key=all|||">—</b> unique ROs. Comparing the first four weeks with the last four, average LiveCSI went from <b data-draw="lede" data-source="trend" data-field="early" data-where="sel=|&amp;metric=csi_avg">—</b> to <b data-draw="lede" data-source="trend" data-field="late" data-where="sel=|&amp;metric=csi_avg">—</b>, the share of texting customers left with an ignored message went from <b data-draw="lede" data-source="trend" data-field="early" data-where="sel=|&amp;metric=ign_pct">—</b>% to <b data-draw="lede" data-source="trend" data-field="late" data-where="sel=|&amp;metric=ign_pct">—</b>%, and the average staff reply to a customer text went from <b data-draw="lede" data-source="trend" data-field="early" data-where="sel=|&amp;metric=srt_avg_hr">—</b> h to <b data-draw="lede" data-source="trend" data-field="late" data-where="sel=|&amp;metric=srt_avg_hr">—</b> h.</p>
+    <p class="fz-meta">Rockville Hyundai/Genesis Service and Rockville Subaru Service. ROs closed <span data-draw="range" data-source="ro" data-field="d0" data-where="key=all|||">—</span>. Rockville Buick GMC Service has no RO data in Numa and is not included.</p>
+  </header>
+
+  <div class="fz-controls" id="filters">
+    <div class="fz-ctl">
+      <label for="fz-place">Rooftop</label>
+      <select class="dash-select" id="fz-place">
+        <option value="">All rooftops</option>
+        <option value="Rockville Hyundai/Genesis Service">Rockville Hyundai/Genesis Service</option>
+        <option value="Rockville Subaru Service">Rockville Subaru Service</option>
+      </select>
+    </div>
+    <div class="fz-ctl">
+      <label for="fz-adv">Advisor</label>
+      <select class="dash-select" id="fz-adv" data-draw="advisor" data-source="ro"></select>
+    </div>
+    <div class="fz-ctl">
+      <span class="fz-ctl-label" id="fz-stat-label">Response time</span>
+      <div class="fz-seg" role="group" aria-labelledby="fz-stat-label">
+        <button type="button" data-stat="med" aria-pressed="true">Median</button>
+        <button type="button" data-stat="avg" aria-pressed="false">Average</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="fz-section" id="per-ro">
+    <h2>Per RO, last 90 days</h2>
+    <p>Each tile is the selection's total divided by its unique closed ROs. The line underneath compares the first four full weeks with the last four.</p>
+    <div class="fz-tiles">
+      <div class="fz-tile" id="tile-texts-in">
+        <div class="fz-tile-label">Texts inbound</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="t_in_pr" data-source="ro" data-field="t_in_pr">—</span><span class="fz-unit">per RO</span></div>
+        <div class="fz-sub">Customer texts received during the RO</div>
+        <div class="fz-chg" data-draw="chg" data-metric="t_in_pr"></div>
+      </div>
+      <div class="fz-tile" id="tile-texts-out">
+        <div class="fz-tile-label">Texts outbound</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="t_out_pr" data-source="ro" data-field="t_out_pr">—</span><span class="fz-unit">per RO</span></div>
+        <div class="fz-sub">Staff <span data-draw="kpi" data-metric="t_staff_pr" data-source="ro" data-field="t_staff_pr">—</span> · automated <span data-draw="kpi" data-metric="t_auto_pr" data-source="ro" data-field="t_auto_pr">—</span></div>
+        <div class="fz-chg" data-draw="chg" data-metric="t_out_pr"></div>
+      </div>
+      <div class="fz-tile" id="tile-calls-in">
+        <div class="fz-tile-label">Calls inbound</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="c_in_pr" data-source="ro" data-field="c_in_pr">—</span><span class="fz-unit">per RO</span></div>
+        <div class="fz-sub">Calls from the RO's customer</div>
+        <div class="fz-chg" data-draw="chg" data-metric="c_in_pr"></div>
+      </div>
+      <div class="fz-tile" id="tile-calls-out">
+        <div class="fz-tile-label">Calls outbound</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="c_out_pr" data-source="ro" data-field="c_out_pr">—</span><span class="fz-unit">per RO</span></div>
+        <div class="fz-sub">Calls placed to the customer from Numa</div>
+        <div class="fz-chg" data-draw="chg" data-metric="c_out_pr"></div>
+      </div>
+      <div class="fz-tile" id="tile-cust-rt">
+        <div class="fz-tile-label">Customer response time</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="crt" data-source="ro">—</span><span class="fz-unit" data-draw="unit" data-metric="crt"></span></div>
+        <div class="fz-sub">How fast customers reply to the store's texts</div>
+        <div class="fz-chg" data-draw="chg" data-metric="crt"></div>
+      </div>
+      <div class="fz-tile" id="tile-staff-rt">
+        <div class="fz-tile-label">Staff response time</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="srt" data-source="ro">—</span><span class="fz-unit" data-draw="unit" data-metric="srt"></span></div>
+        <div class="fz-sub">How fast staff answer a customer text, by text or call</div>
+        <div class="fz-chg" data-draw="chg" data-metric="srt"></div>
+      </div>
+      <div class="fz-tile" id="tile-ignored">
+        <div class="fz-tile-label">Conversations ignored</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="ign_ros" data-source="ro" data-field="ign_ros">—</span><span class="fz-unit">ROs</span></div>
+        <div class="fz-sub"><span data-draw="kpi" data-metric="ign_pct" data-source="ro" data-field="ign_pct">—</span>% of ROs where the customer texted</div>
+        <div class="fz-chg" data-draw="chg" data-metric="ign_pct"></div>
+      </div>
+      <div class="fz-tile" id="tile-call-score">
+        <div class="fz-tile-label">Call score</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="cs_avg" data-source="ro" data-field="cs_avg">—</span><span class="fz-unit">out of 5</span></div>
+        <div class="fz-sub">From <span data-draw="kpi" data-metric="ros_cs" data-source="ro" data-field="ros_cs">—</span> ROs with a scored call</div>
+        <div class="fz-chg" data-draw="chg" data-metric="cs_avg"></div>
+      </div>
+      <div class="fz-tile" id="tile-livecsi">
+        <div class="fz-tile-label">LiveCSI</div>
+        <div class="fz-tile-value"><span class="fz-big" data-draw="kpi" data-metric="csi_avg" data-source="ro" data-field="csi_avg">—</span><span class="fz-unit">predicted CSAT</span></div>
+        <div class="fz-sub">From <span data-draw="kpi" data-metric="ros_csi" data-source="ro" data-field="ros_csi">—</span> ROs with a LiveCSI read</div>
+        <div class="fz-chg" data-draw="chg" data-metric="csi_avg"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fz-section" id="trends">
+    <h2>Weekly trends</h2>
+    <p>Weeks start on Monday and are grouped by the date the RO closed. The current, unfinished week is left out.</p>
+    <div class="fz-charts">
+      <div class="fz-card" id="chart-texts">
+        <h3>Texts per RO</h3>
+        <div class="fz-legend"><span><i class="fz-sw" data-color="0"></i>Inbound</span><span><i class="fz-sw" data-color="1"></i>Outbound, staff</span><span><i class="fz-sw" data-color="2"></i>Outbound, automated</span></div>
+        <div class="fz-chart" data-draw="chart" data-chart="texts" data-source="ro"></div>
+      </div>
+      <div class="fz-card" id="chart-calls">
+        <h3>Calls per RO</h3>
+        <div class="fz-legend"><span><i class="fz-sw" data-color="0"></i>Inbound</span><span><i class="fz-sw" data-color="1"></i>Outbound</span></div>
+        <div class="fz-chart" data-draw="chart" data-chart="calls" data-source="ro"></div>
+      </div>
+      <div class="fz-card" id="chart-response">
+        <h3>Response time</h3>
+        <div class="fz-legend"><span><i class="fz-sw" data-color="0"></i>Customer</span><span><i class="fz-sw" data-color="1"></i>Staff</span></div>
+        <div class="fz-chart" data-draw="chart" data-chart="resp" data-source="ro"></div>
+        <p>Median is in minutes and Average in hours. Texts sent after hours pull the average far above the median.</p>
+      </div>
+      <div class="fz-card" id="chart-ignored">
+        <h3>Conversations ignored</h3>
+        <div class="fz-legend"><span><i class="fz-sw fz-sw-box" data-color="3"></i>ROs with an ignored customer text</span></div>
+        <div class="fz-chart" data-draw="chart" data-chart="ignored" data-source="ro"></div>
+      </div>
+      <div class="fz-card" id="chart-score">
+        <h3>Call score</h3>
+        <div class="fz-legend"><span><i class="fz-sw" data-color="0"></i>Average score, 1 to 5</span></div>
+        <div class="fz-chart" data-draw="chart" data-chart="score" data-source="ro"></div>
+      </div>
+      <div class="fz-card" id="chart-livecsi">
+        <h3>LiveCSI</h3>
+        <div class="fz-legend"><span><i class="fz-sw" data-color="0"></i>Average predicted CSAT</span></div>
+        <div class="fz-chart" data-draw="chart" data-chart="csi" data-source="ro"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fz-section" id="advisors">
+    <h2>Advisors</h2>
+    <p>Pick a measure to rank advisors and see it week by week. The dashed line is the selected rooftop's figure.</p>
+    <div class="fz-controls">
+      <div class="fz-ctl">
+        <label for="fz-metric">Measure</label>
+        <select class="dash-select" id="fz-metric">
+          <option value="csi_avg">LiveCSI</option>
+          <option value="cs_avg">Call score</option>
+          <option value="ign_pct">Ignored, % of texting ROs</option>
+          <option value="ign_ros">Conversations ignored</option>
+          <option value="srt">Staff response time</option>
+          <option value="crt">Customer response time</option>
+          <option value="t_in_pr">Texts inbound per RO</option>
+          <option value="t_out_pr">Texts outbound per RO</option>
+          <option value="t_staff_pr">Staff texts per RO</option>
+          <option value="c_in_pr">Calls inbound per RO</option>
+          <option value="c_out_pr">Calls outbound per RO</option>
+          <option value="ros">Closed ROs</option>
+        </select>
+      </div>
+    </div>
+    <div class="fz-charts">
+      <div class="fz-card" id="advisor-rank">
+        <h3>Last 90 days</h3>
+        <div class="fz-legend"><span><i class="fz-sw fz-sw-box" data-color="0"></i>Hyundai/Genesis</span><span><i class="fz-sw fz-sw-box" data-color="1"></i>Subaru</span></div>
+        <div class="fz-rank" data-draw="rank" data-source="ro"></div>
+      </div>
+      <div class="fz-card" id="advisor-weeks">
+        <h3>Week by week</h3>
+        <p>Darker cells are higher values. Weeks with fewer than 5 closed ROs are left blank.</p>
+        <div class="fz-heat" data-draw="heat" data-source="ro"></div>
+      </div>
+    </div>
+    <div class="fz-tablewrap" id="advisor-table">
+      <table data-source="ro" data-row-key="key">
+        <thead>
+          <tr>
+            <th data-field="adv" data-sort="adv"><button type="button">Advisor</button></th>
+            <th data-field="place" data-sort="place"><button type="button">Rooftop</button></th>
+            <th data-field="ros" data-sort="ros" aria-sort="descending"><button type="button">Closed ROs</button></th>
+            <th data-field="t_in_pr" data-sort="t_in_pr"><button type="button">Texts in / RO</button></th>
+            <th data-field="t_out_pr" data-sort="t_out_pr"><button type="button">Texts out / RO</button></th>
+            <th data-field="c_in_pr" data-sort="c_in_pr"><button type="button">Calls in / RO</button></th>
+            <th data-field="c_out_pr" data-sort="c_out_pr"><button type="button">Calls out / RO</button></th>
+            <th data-field="crt_med_min" data-sort="crt_med_min"><button type="button">Customer resp. median (min)</button></th>
+            <th data-field="crt_avg_hr" data-sort="crt_avg_hr"><button type="button">Customer resp. avg (h)</button></th>
+            <th data-field="srt_med_min" data-sort="srt_med_min"><button type="button">Staff resp. median (min)</button></th>
+            <th data-field="srt_avg_hr" data-sort="srt_avg_hr"><button type="button">Staff resp. avg (h)</button></th>
+            <th data-field="ign_ros" data-sort="ign_ros"><button type="button">Ignored convos</button></th>
+            <th data-field="ign_pct" data-sort="ign_pct"><button type="button">Ignored %</button></th>
+            <th data-field="cs_avg" data-sort="cs_avg"><button type="button">Call score</button></th>
+            <th data-field="csi_avg" data-sort="csi_avg"><button type="button">LiveCSI</button></th>
+          </tr>
+        </thead>
+        <tbody data-draw="table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="fz-section" id="drivers">
+    <h2>What is driving ignored conversations and LiveCSI</h2>
+    <p>Each chart compares the first four full weeks of the window with the last four. These breakdowns cover both rooftops together, and the filters above do not change them.</p>
+    <div class="fz-legend"><span><i class="fz-dot"></i>First 4 weeks</span><span><i class="fz-dot" data-color="0"></i>Last 4 weeks (green if better, red if worse)</span></div>
+
+    <h3 class="fz-subhead" id="drivers-ignored">Ignored conversations</h3>
+    <p class="fz-finding">Customer texts that never got a staff reply went from <b data-draw="drv" data-source="drivers" data-field="k" data-where="key=ign_total|early||">—</b> to <b data-draw="drv" data-source="drivers" data-field="k" data-where="key=ign_total|late||">—</b>, or from <b data-draw="drv" data-source="drivers" data-field="rate" data-where="key=ign_total|early||">—</b>% to <b data-draw="drv" data-source="drivers" data-field="rate" data-where="key=ign_total|late||">—</b>% of substantive customer texts. In the last four weeks, <b data-draw="drv" data-source="drivers" data-field="k" data-where="key=ign_timing|late|While RO open|Business hours">—</b> of them arrived during business hours while the RO was still open, so this is a follow-through problem rather than an after-hours one.</p>
+    <div class="fz-charts">
+      <div class="fz-card" id="drv-ign-advisor">
+        <h3>Ignore rate by advisor</h3>
+        <p>Share of each advisor's customer texts that never got a staff text or call back. Advisors with fewer than 50 customer texts are left out.</p>
+        <div class="fz-dumb" data-draw="dumb" data-kind="ign_adv" data-source="drivers"></div>
+      </div>
+      <div class="fz-card" id="drv-ign-prev">
+        <h3>What the customer was replying to</h3>
+        <p>The last message the store sent before the ignored text.</p>
+        <div class="fz-dumb" data-draw="dumb" data-kind="ign_prev" data-source="drivers"></div>
+      </div>
+      <div class="fz-card" id="drv-ign-topic">
+        <h3>What the ignored texts were about</h3>
+        <p>Sorted by keywords in the customer's text, so treat these groups as rough.</p>
+        <div class="fz-dumb" data-draw="dumb" data-kind="ign_topic" data-source="drivers"></div>
+      </div>
+    </div>
+
+    <h3 class="fz-subhead" id="drivers-livecsi">LiveCSI</h3>
+    <p class="fz-finding">Part of the drop is platform-wide. Across all other Numa dealers LiveCSI went from <b data-draw="fleet" data-source="fleet_cmp" data-field="early" data-where="who=Other Numa dealers">—</b> to <b data-draw="fleet" data-source="fleet_cmp" data-field="late" data-where="who=Other Numa dealers">—</b>, stepping down in the same week Fitzgerald's did. Fitzgerald went from <b data-draw="fleet" data-source="fleet_cmp" data-field="early" data-where="who=Fitzgerald">—</b> to <b data-draw="fleet" data-source="fleet_cmp" data-field="late" data-where="who=Fitzgerald">—</b>. The charts below show what moved at Fitzgerald beyond that.</p>
+    <div class="fz-charts">
+      <div class="fz-card" id="drv-csi-fleet">
+        <h3>LiveCSI, Fitzgerald vs other Numa dealers</h3>
+        <div class="fz-legend"><span><i class="fz-sw" data-color="0"></i>Fitzgerald</span><span><i class="fz-sw"></i>All other Numa dealers</span></div>
+        <div class="fz-chart" data-draw="fleetchart" data-source="csi_fleet"></div>
+      </div>
+      <div class="fz-card" id="drv-csi-mix-share">
+        <h3>Share of conversations by type</h3>
+        <p>Fewer two-way texting conversations means more of the conversations that score low.</p>
+        <div class="fz-dumb" data-draw="dumb" data-kind="mix_share" data-source="csi_mix"></div>
+      </div>
+      <div class="fz-card" id="drv-csi-mix">
+        <h3>LiveCSI by type of conversation</h3>
+        <p>One-way conversations, where the customer never replies, score lowest.</p>
+        <div class="fz-dumb" data-draw="dumb" data-kind="mix_csi" data-source="csi_mix"></div>
+      </div>
+      <div class="fz-card" id="drv-csi-reply">
+        <h3>LiveCSI by staff reply speed</h3>
+        <p>Per RO, by the slowest staff reply to a customer text.</p>
+        <div class="fz-dumb" data-draw="dumb" data-kind="csi_reply" data-source="drivers"></div>
+      </div>
+      <div class="fz-card" id="drv-csi-topic">
+        <h3>LiveCSI by topic</h3>
+        <p>The 12 most common topics in the last four weeks, biggest drop first.</p>
+        <div class="fz-dumb" data-draw="dumb" data-kind="topic" data-source="csi_mix"></div>
+      </div>
+      <div class="fz-card" id="drv-csi-auto">
+        <h3>The new automations</h3>
+        <p>The review request (from Sep 29) and the 4-day check-in (from Oct 1) only exist in the last four weeks. Conversations that include them score higher, so they are not pulling LiveCSI down.</p>
+        <div class="fz-dumb" data-draw="dumb" data-kind="auto" data-source="csi_mix"></div>
+      </div>
+    </div>
+  </section>
+
+  <details id="method">
+    <summary>How these numbers are worked out</summary>
+    <dl>
+      <dt>Unique closed RO</dt>
+      <dd>A repair order with status Complete whose close date (store time) falls in the last 90 days, counted once per rooftop and RO number. Each RO is credited to its advisor in Numa. Activity counts toward an RO from the moment it opens until 24 hours after it closes, or until the same customer's next RO opens.</dd>
+      <dt>Texts inbound and outbound</dt>
+      <dd>SMS and MMS in the RO's customer conversation during that window. Outbound is split into staff-written texts and automated texts sent by Numa (status updates, reminders, AI replies). Failed and deleted messages are left out.</dd>
+      <dt>Calls inbound and outbound</dt>
+      <dd>Outbound calls are calls placed from Numa in the RO's conversation, including unanswered attempts. Inbound calls are matched to the RO by the caller's phone identity at the same rooftop. About 92% of inbound calls can be matched this way, so inbound calls may read slightly low.</dd>
+      <dt>Staff response time</dt>
+      <dd>From the first text in a run of customer texts to the next staff text or outbound call. Automated messages do not count as a staff reply. Times are clock time, not business hours.</dd>
+      <dt>Customer response time</dt>
+      <dd>From the first text in a run of outbound texts (staff or automated) to the customer's next text, counted only when the customer replies within 7 days.</dd>
+      <dt>Conversations ignored</dt>
+      <dd>An RO counts as ignored when the customer sent a text that never got a staff text or call afterwards. Short sign-offs such as "ok", "thanks" or a reaction are not counted. Ignored % is ignored ROs divided by ROs where the customer sent a substantive text.</dd>
+      <dt>Call score</dt>
+      <dd>Numa Call Intelligence rates each analysed call 1 to 5 on several categories (demeanor, timeline management, problem resolution and others). A call's score is the average of its categories, and an RO's score is the average of its calls. Only calls answered by a person are analysed, so about 1 in 5 ROs has a score.</dd>
+      <dt>LiveCSI</dt>
+      <dd>Numa's predicted customer satisfaction (25 to 95) for each conversation engagement during the RO, using the latest result. An RO's figure is the average of its engagements. About half of ROs have one.</dd>
+      <dt>First four weeks vs last four</dt>
+      <dd>The change line under each tile compares the first four full weeks of the window with the last four. Rates are weighted by volume. For medians it is the volume-weighted average of the weekly medians.</dd>
+      <dt>Drivers</dt>
+      <dd>The Drivers section uses the same first-four and last-four full weeks. Ignored texts are grouped by the last store message before them and by keywords in the text. LiveCSI conversation types come from the texts inside each LiveCSI engagement: two-way means both the customer and staff texted, and call only means no texts at all. Topics are the ones LiveCSI tags. The fleet line averages every other Numa dealer.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+dash.loader('ro', {
+  description: 'Reads the BigQuery result into rows.',
+  fn: ({answer, read}) => read.bigquery(answer),
+});
+
+dash.calc('trend', {
+  inputs: ['ro'],
+  title: 'First 4 weeks vs last 4 weeks',
+  description: 'For each rooftop and advisor selection, compares the first four full weeks with the last four, weighting rates by volume.',
+  fn: (ro) => {
+    const num = (v) => (v === null || v === undefined || v === '') ? null : +v;
+    const weekly = ro.filter((r) => ['w', 'wp', 'wpa'].includes(r.grp) && (r.full_week === true || r.full_week === 'true'));
+    const groups = new Map();
+    for (const r of weekly) {
+      const sel = (r.place || '') + '|' + (r.adv || '');
+      if (!groups.has(sel)) groups.set(sel, []);
+      groups.get(sel).push(r);
+    }
+    const allWeeks = [...new Set(weekly.map((r) => r.wk))].sort();
+    if (allWeeks.length < 8) return [];
+    const early = new Set(allWeeks.slice(0, 4));
+    const late = new Set(allWeeks.slice(-4));
+    const agg = (rows) => {
+      const S = (k) => rows.reduce((a, r) => a + (num(r[k]) || 0), 0);
+      const W = (k, w) => {
+        let s = 0, n = 0;
+        for (const r of rows) { const v = num(r[k]), ww = num(r[w]) || 0; if (v !== null && ww > 0) { s += v * ww; n += ww; } }
+        return n ? s / n : null;
+      };
+      const ros = S('ros');
+      if (!ros) return null;
+      return {
+        t_in_pr: S('t_in') / ros, t_out_pr: (S('t_staff') + S('t_auto')) / ros,
+        t_staff_pr: S('t_staff') / ros, t_auto_pr: S('t_auto') / ros,
+        c_in_pr: S('c_in') / ros, c_out_pr: S('c_out') / ros,
+        srt_med_min: W('srt_med_min', 'srt_n'), srt_avg_hr: W('srt_avg_hr', 'srt_n'),
+        crt_med_min: W('crt_med_min', 'crt_n'), crt_avg_hr: W('crt_avg_hr', 'crt_n'),
+        ign_pct: S('ros_w_in') ? S('ign_ros') / S('ros_w_in') * 100 : null,
+        cs_avg: W('cs_avg', 'ros_cs'), csi_avg: W('csi_avg', 'ros_csi'),
+      };
+    };
+    const dp = { t_in_pr: 2, t_out_pr: 2, t_staff_pr: 2, t_auto_pr: 2, c_in_pr: 2, c_out_pr: 2, srt_med_min: 1, srt_avg_hr: 1, crt_med_min: 1, crt_avg_hr: 1, ign_pct: 1, cs_avg: 2, csi_avg: 1 };
+    const round = (v, d) => v === null || !isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d;
+    const out = [];
+    for (const [sel, rows] of groups) {
+      const a = agg(rows.filter((r) => early.has(r.wk)));
+      const b = agg(rows.filter((r) => late.has(r.wk)));
+      for (const m of Object.keys(dp)) {
+        out.push({ sel, metric: m, early: a ? round(a[m], dp[m]) : null, late: b ? round(b[m], dp[m]) : null });
+      }
+    }
+    return out;
+  },
+});
+</script>
+
+<script>
+(function () {
+  const FZ = window.FZ = { place: '', adv: '', stat: 'med', metric: 'csi_avg', sort: { col: 'ros', dir: -1 } };
+  const NUMS = ['ros','t_in','t_staff','t_auto','c_in','c_out','t_in_pr','t_out_pr','t_staff_pr','t_auto_pr','c_in_pr','c_out_pr','srt_n','srt_avg_min','srt_avg_hr','srt_med_min','crt_n','crt_avg_min','crt_avg_hr','crt_med_min','ign_msgs','ign_ros','ros_w_in','ign_pct','ros_cs','cs_avg','ros_csi','csi_avg'];
+  let cacheSrc = null, cacheRows = null;
+  FZ.rows = function () {
+    const d = dash.data('ro');
+    if (d.status !== 'ok') return { status: d.status, rows: [] };
+    if (d.data !== cacheSrc) {
+      cacheSrc = d.data;
+      cacheRows = d.data.map((r) => {
+        const o = Object.assign({}, r);
+        for (const k of NUMS) o[k] = (r[k] === null || r[k] === undefined || r[k] === '') ? null : +r[k];
+        o.full_week = r.full_week === true || r.full_week === 'true';
+        return o;
+      });
+    }
+    return { status: 'ok', rows: cacheRows };
+  };
+  FZ.short = (p) => p ? p.replace('Rockville ', '').replace(' Service', '') : 'All rooftops';
+  FZ.placeColor = (p) => p && p.indexOf('Subaru') >= 0 ? dash.colors[1] : dash.colors[0];
+  FZ.enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  FZ.totalKey = () => FZ.adv ? 'pa||' + FZ.place + '|' + FZ.adv : FZ.place ? 'p||' + FZ.place + '|' : 'all|||';
+  FZ.scopeKey = () => FZ.place ? 'p||' + FZ.place + '|' : 'all|||';
+  FZ.sel = () => FZ.place + '|' + FZ.adv;
+  FZ.field = (m) => m === 'srt' ? (FZ.stat === 'med' ? 'srt_med_min' : 'srt_avg_hr') : m === 'crt' ? (FZ.stat === 'med' ? 'crt_med_min' : 'crt_avg_hr') : m;
+  FZ.META = {
+    t_in_pr: { label: 'Texts inbound per RO', dp: 2, better: 0 },
+    t_out_pr: { label: 'Texts outbound per RO', dp: 2, better: 0 },
+    t_staff_pr: { label: 'Staff texts per RO', dp: 2, better: 0 },
+    t_auto_pr: { label: 'Automated texts per RO', dp: 2, better: 0 },
+    c_in_pr: { label: 'Calls inbound per RO', dp: 2, better: 0 },
+    c_out_pr: { label: 'Calls outbound per RO', dp: 2, better: 0 },
+    srt_med_min: { label: 'Staff response, median', dp: 1, unit: 'min', better: -1 },
+    srt_avg_hr: { label: 'Staff response, average', dp: 1, unit: 'h', better: -1 },
+    crt_med_min: { label: 'Customer response, median', dp: 1, unit: 'min', better: -1 },
+    crt_avg_hr: { label: 'Customer response, average', dp: 1, unit: 'h', better: -1 },
+    ign_ros: { label: 'Conversations ignored', dp: 0, better: -1 },
+    ign_pct: { label: 'Ignored, % of texting ROs', dp: 1, unit: '%', better: -1 },
+    cs_avg: { label: 'Call score', dp: 2, better: 1 },
+    csi_avg: { label: 'LiveCSI', dp: 1, better: 1 },
+    ros: { label: 'Closed ROs', dp: 0, better: 0 },
+    ros_cs: { dp: 0 }, ros_csi: { dp: 0 },
+  };
+  FZ.fmt = (m, v) => {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    const dp = (FZ.META[m] || {}).dp ?? 1;
+    return dp === 0 ? d3.format(',')(Math.round(v)) : d3.format(',.' + dp + 'f')(v);
+  };
+  FZ.wkLabel = (wk) => d3.utcFormat('%b %-d')(d3.utcParse('%Y-%m-%d')(wk));
+  FZ.dateLabel = (d) => d3.utcFormat('%b %-d, %Y')(d3.utcParse('%Y-%m-%d')(d));
+  FZ.weekly = (rows) => {
+    const grp = FZ.adv ? 'wpa' : FZ.place ? 'wp' : 'w';
+    return rows.filter((r) => r.grp === grp && r.full_week && (!FZ.place || r.place === FZ.place) && (!FZ.adv || r.adv === FZ.adv)).sort((a, b) => d3.ascending(a.wk, b.wk));
+  };
+  FZ.loadingState = (el, status) => {
+    if (status === 'loading') { el.classList.add('dash-skeleton'); return true; }
+    el.classList.remove('dash-skeleton');
+    return false;
+  };
+  FZ.redraw = () => ['advisor','kpi','unit','chg','chart','rank','heat','table'].forEach((n) => dash.draw(n));
+
+  // Legend swatches
+  document.querySelectorAll('.fz [data-color]').forEach((s) => { s.style.background = dash.colors[+s.dataset.color] || 'var(--cds-chart-muted)'; });
+
+  // Controls
+  document.querySelectorAll('#fz-place').forEach((sel) => sel.addEventListener('change', () => { FZ.place = sel.value; FZ.adv = ''; FZ.redraw(); }));
+  document.querySelectorAll('#fz-metric').forEach((sel) => sel.addEventListener('change', () => { FZ.metric = sel.value; dash.draw('rank'); dash.draw('heat'); }));
+  document.querySelectorAll('.fz-seg button[data-stat]').forEach((b) => b.addEventListener('click', () => {
+    FZ.stat = b.dataset.stat;
+    document.querySelectorAll('.fz-seg button[data-stat]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.stat === FZ.stat)));
+    FZ.redraw();
+  }));
+  document.querySelectorAll('.fz th[data-sort]').forEach((th) => {
+    const btn = th.querySelector('button');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      FZ.sort = FZ.sort.col === col ? { col, dir: -FZ.sort.dir } : { col, dir: (col === 'adv' || col === 'place') ? 1 : -1 };
+      document.querySelectorAll('.fz th[data-sort]').forEach((x) => {
+        if (x.dataset.sort === FZ.sort.col) x.setAttribute('aria-sort', FZ.sort.dir > 0 ? 'ascending' : 'descending');
+        else x.removeAttribute('aria-sort');
+      });
+      dash.draw('table');
+    });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const FZ = window.FZ;
+
+  dash.draw('lede-ros', (el) => {
+    const { status, rows } = FZ.rows();
+    if (FZ.loadingState(el, status) || status !== 'ok') { el.textContent = '—'; return; }
+    const r = rows.find((x) => x.key === 'all|||');
+    el.textContent = r ? FZ.fmt('ros', r.ros) : '—';
+  });
+
+  dash.draw('range', (el) => {
+    const { status, rows } = FZ.rows();
+    if (FZ.loadingState(el, status) || status !== 'ok') { el.textContent = '—'; return; }
+    const r = rows.find((x) => x.key === 'all|||');
+    el.textContent = r && r.d0 ? FZ.dateLabel(r.d0) + ' to ' + FZ.dateLabel(r.d1) : '—';
+  });
+
+  dash.draw('lede', (el) => {
+    const t = dash.data('trend');
+    if (FZ.loadingState(el, t.status) || t.status !== 'ok' || !Array.isArray(t.data)) { el.textContent = '—'; return; }
+    const w = new URLSearchParams(el.getAttribute('data-where'));
+    const row = t.data.find((r) => r.sel === '|' && r.metric === w.get('metric'));
+    const v = row ? row[el.dataset.field] : null;
+    el.textContent = FZ.fmt(w.get('metric'), v);
+  });
+
+  dash.draw('advisor', (sel) => {
+    const { status, rows } = FZ.rows();
+    const advs = status === 'ok' ? rows.filter((r) => r.grp === 'pa' && (!FZ.place || r.place === FZ.place)).sort((a, b) => d3.ascending(a.place, b.place) || d3.ascending(a.adv, b.adv)) : [];
+    const opts = [new Option('All advisors', '')];
+    for (const r of advs) opts.push(new Option(FZ.place ? r.adv : r.adv + ' (' + FZ.short(r.place) + ')', r.place + '|' + r.adv));
+    sel.replaceChildren(...opts);
+    sel.value = FZ.adv ? FZ.place + '|' + FZ.adv : '';
+    sel.onchange = () => {
+      if (!sel.value) { FZ.adv = ''; } else { const i = sel.value.indexOf('|'); FZ.place = sel.value.slice(0, i); FZ.adv = sel.value.slice(i + 1); }
+      document.querySelectorAll('#fz-place').forEach((p) => { p.value = FZ.place; });
+      FZ.redraw();
+    };
+  });
+
+  dash.draw('kpi', (el) => {
+    const { status, rows } = FZ.rows();
+    const field = FZ.field(el.dataset.metric);
+    el.setAttribute('data-field', field);
+    el.setAttribute('data-where', 'key=' + FZ.enc(FZ.totalKey()));
+    if (FZ.loadingState(el, status) || status !== 'ok') { el.textContent = '—'; return; }
+    const r = rows.find((x) => x.key === FZ.totalKey());
+    el.textContent = r ? FZ.fmt(field, r[field]) : '—';
+  });
+
+  dash.draw('unit', (el) => {
+    const m = el.dataset.metric;
+    el.textContent = FZ.stat === 'med' ? 'min, median' : 'h, average';
+    if (!m) el.textContent = '';
+  });
+
+  dash.draw('chg', (el) => {
+    const t = dash.data('trend');
+    el.replaceChildren();
+    el.className = 'fz-chg';
+    if (t.status !== 'ok' || !Array.isArray(t.data)) return;
+    const field = FZ.field(el.dataset.metric);
+    const row = t.data.find((r) => r.sel === FZ.sel() && r.metric === field);
+    if (!row || row.early === null || row.late === null) { el.textContent = 'Not enough weeks to compare'; el.classList.add('fz-flat'); return; }
+    const meta = FZ.META[field] || {};
+    const where = 'sel=' + FZ.enc(FZ.sel()) + '&metric=' + FZ.enc(field);
+    const mk = (f) => { const s = document.createElement('span'); s.setAttribute('data-source', 'trend'); s.setAttribute('data-field', f); s.setAttribute('data-where', where); s.textContent = FZ.fmt(field, row[f]); return s; };
+    const diff = row.late - row.early;
+    const rel = row.early ? Math.abs(diff / row.early) : 0;
+    let cls = 'fz-flat';
+    if (meta.better && rel >= 0.03) cls = (diff * meta.better > 0) ? 'fz-good' : 'fz-bad';
+    el.classList.add(cls);
+    const arrow = Math.abs(diff) < 1e-9 ? '→' : diff > 0 ? '▲' : '▼';
+    el.append(arrow + ' First 4 wks ', mk('early'), ' → last 4 wks ', mk('late'));
+  });
+
+  // Shared line/bar chart
+  FZ.chart = function (el, cfg) {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth || 300), H = 210;
+    const weeks = cfg.weeks;
+    if (!weeks.length || !cfg.series.some((s) => s.pts.some((p) => p.y !== null))) {
+      const p = document.createElement('div'); p.className = 'fz-empty'; p.textContent = 'No data for this selection.'; el.append(p); return;
+    }
+    const vals = cfg.series.flatMap((s) => s.pts.map((p) => p.y)).filter((v) => v !== null && isFinite(v));
+    let lo = d3.min(vals), hi = d3.max(vals);
+    if (cfg.zero) { lo = 0; hi = hi * 1.12 || 1; } else { const pad = (hi - lo) * 0.2 || Math.abs(hi) * 0.05 || 1; lo -= pad; hi += pad; }
+    const y0 = d3.scaleLinear().domain([lo, hi]).nice(4);
+    const ticks = y0.ticks(4);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', cfg.aria);
+    const probe = svg.append('g');
+    const tw = d3.max(ticks.map((t) => probe.append('text').text(cfg.tick(t)).node().getComputedTextLength())) || 20;
+    probe.remove();
+    const m = { t: 12, r: 36, b: 26, l: Math.ceil(tw) + 10 };
+    const y = y0.range([H - m.b, m.t]);
+    const x = cfg.bars ? d3.scaleBand(weeks, [m.l, W - m.r]).padding(0.25) : d3.scalePoint(weeks, [m.l, W - m.r]);
+    const cx = (wk) => cfg.bars ? x(wk) + x.bandwidth() / 2 : x(wk);
+    const g = svg.append('g');
+    g.selectAll('line.grid').data(ticks).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
+    g.selectAll('text.yt').data(ticks).join('text').attr('x', m.l - 8).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text((d) => cfg.tick(d));
+    const step = Math.max(1, Math.ceil(weeks.length * 46 / (W - m.l - m.r)));
+    g.selectAll('text.xt').data(weeks.filter((d, i) => i % step === 0)).join('text').attr('x', (d) => cx(d)).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => FZ.wkLabel(d));
+    if (cfg.bars) {
+      const s = cfg.series[0];
+      g.selectAll('rect.bar').data(s.pts.filter((p) => p.y !== null)).join('rect').attr('x', (d) => x(d.x)).attr('width', x.bandwidth()).attr('y', (d) => y(Math.max(0, d.y))).attr('height', (d) => Math.abs(y(0) - y(d.y))).attr('rx', 2).style('fill', s.color);
+    } else {
+      const line = d3.line().defined((d) => d.y !== null && isFinite(d.y)).x((d) => cx(d.x)).y((d) => y(d.y));
+      for (const s of cfg.series) {
+        g.append('path').datum(s.pts).attr('d', line).style('fill', 'none').style('stroke', s.color).style('stroke-width', 2);
+        g.selectAll(null).data(s.pts.filter((p) => p.y !== null)).join('circle').attr('cx', (d) => cx(d.x)).attr('cy', (d) => y(d.y)).attr('r', 2.5).style('fill', s.color);
+      }
+      // end labels, kept apart
+      const ends = cfg.series.map((s) => { const p = [...s.pts].reverse().find((q) => q.y !== null); return p ? { s, p, yy: y(p.y) } : null; }).filter(Boolean).sort((a, b) => a.yy - b.yy);
+      for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+      for (const e of ends) {
+        g.append('circle').attr('cx', cx(e.p.x)).attr('cy', y(e.p.y)).attr('r', 4).style('fill', e.s.color);
+        g.append('text').attr('class', 'fz-end').attr('x', cx(e.p.x) + 7).attr('y', e.yy).attr('dy', '0.32em').text(cfg.tick(e.p.y, true));
+      }
+    }
+    // tooltip
+    const tip = document.createElement('div'); tip.className = 'fz-tip'; tip.hidden = true; el.append(tip);
+    const rule = g.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const wk = weeks.reduce((best, w) => Math.abs(cx(w) - px) < Math.abs(cx(best) - px) ? w : best, weeks[0]);
+        rule.attr('x1', cx(wk)).attr('x2', cx(wk)).style('opacity', 1);
+        const lines = [];
+        const head = document.createElement('b'); head.textContent = 'Week of ' + FZ.wkLabel(wk); lines.push(head);
+        for (const s of cfg.series) {
+          const p = s.pts.find((q) => q.x === wk);
+          const d = document.createElement('div'); d.textContent = s.name + ': ' + (p && p.y !== null ? cfg.tick(p.y, true) : '—'); lines.push(d);
+        }
+        const info = cfg.info ? cfg.info(wk) : null;
+        if (info) { const d = document.createElement('div'); d.className = 'fz-tip-muted'; d.textContent = info; lines.push(d); }
+        tip.replaceChildren(...lines); tip.hidden = false;
+        const tw2 = tip.offsetWidth;
+        let left = cx(wk) + 12; if (left + tw2 > W) left = cx(wk) - tw2 - 12;
+        tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (m.t) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; rule.style('opacity', 0); });
+  };
+
+  dash.draw('chart', (el) => {
+    const { status, rows } = FZ.rows();
+    if (FZ.loadingState(el, status)) { el.replaceChildren(); return; }
+    if (status !== 'ok') { el.replaceChildren(); const p = document.createElement('div'); p.className = 'fz-empty'; p.textContent = status === 'error' ? 'This chart could not load.' : '—'; el.append(p); return; }
+    const wk = FZ.weekly(rows);
+    const weeks = wk.map((r) => r.wk);
+    const pts = (f) => wk.map((r) => ({ x: r.wk, y: r[f] }));
+    const byWk = new Map(wk.map((r) => [r.wk, r]));
+    const scope = (FZ.adv ? FZ.adv : FZ.short(FZ.place));
+    const C = dash.colors;
+    const two = (v) => d3.format('.2f')(v);
+    const kind = el.dataset.chart;
+    if (kind === 'texts') {
+      FZ.chart(el, { weeks, zero: true, tick: two, aria: 'Weekly texts per RO, inbound and outbound, for ' + scope,
+        series: [{ name: 'Inbound', color: C[0], pts: pts('t_in_pr') }, { name: 'Outbound, staff', color: C[1], pts: pts('t_staff_pr') }, { name: 'Outbound, automated', color: C[2], pts: pts('t_auto_pr') }],
+        info: (w) => d3.format(',')(byWk.get(w).ros) + ' ROs closed' });
+    } else if (kind === 'calls') {
+      FZ.chart(el, { weeks, zero: true, tick: two, aria: 'Weekly calls per RO, inbound and outbound, for ' + scope,
+        series: [{ name: 'Inbound', color: C[0], pts: pts('c_in_pr') }, { name: 'Outbound', color: C[1], pts: pts('c_out_pr') }],
+        info: (w) => d3.format(',')(byWk.get(w).ros) + ' ROs closed' });
+    } else if (kind === 'resp') {
+      const med = FZ.stat === 'med';
+      const u = med ? ' min' : ' h';
+      FZ.chart(el, { weeks, zero: true, tick: (v, full) => d3.format(',.0f')(v) + (full ? u : ''), aria: 'Weekly ' + (med ? 'median' : 'average') + ' response times for ' + scope,
+        series: [{ name: 'Customer', color: C[0], pts: pts(med ? 'crt_med_min' : 'crt_avg_hr') }, { name: 'Staff', color: C[1], pts: pts(med ? 'srt_med_min' : 'srt_avg_hr') }],
+        info: (w) => d3.format(',')(byWk.get(w).srt_n) + ' staff replies measured' });
+    } else if (kind === 'ignored') {
+      FZ.chart(el, { weeks, zero: true, bars: true, tick: (v) => d3.format(',.0f')(v), aria: 'Weekly count of ROs with an ignored customer text for ' + scope,
+        series: [{ name: 'Ignored ROs', color: C[3] || 'var(--cds-chart-status-critical)', pts: pts('ign_ros') }],
+        info: (w) => { const r = byWk.get(w); return r.ign_pct === null ? '' : d3.format('.1f')(r.ign_pct) + '% of ' + r.ros_w_in + ' texting ROs'; } });
+    } else if (kind === 'score') {
+      FZ.chart(el, { weeks, tick: two, aria: 'Weekly average call score for ' + scope,
+        series: [{ name: 'Call score', color: C[0], pts: pts('cs_avg') }],
+        info: (w) => byWk.get(w).ros_cs + ' ROs with a scored call' });
+    } else if (kind === 'csi') {
+      FZ.chart(el, { weeks, tick: (v) => d3.format('.0f')(v), aria: 'Weekly average LiveCSI for ' + scope,
+        series: [{ name: 'LiveCSI', color: C[0], pts: pts('csi_avg') }],
+        info: (w) => byWk.get(w).ros_csi + ' ROs with LiveCSI' });
+    }
+  });
+
+  dash.draw('rank', (el) => {
+    const { status, rows } = FZ.rows();
+    el.replaceChildren();
+    if (FZ.loadingState(el, status)) return;
+    if (status !== 'ok') { const p = document.createElement('div'); p.className = 'fz-empty'; p.textContent = status === 'error' ? 'This chart could not load.' : '—'; el.append(p); return; }
+    const f = FZ.field(FZ.metric);
+    const meta = FZ.META[f] || {};
+    const data = rows.filter((r) => r.grp === 'pa' && (!FZ.place || r.place === FZ.place) && r[f] !== null && r.ros >= 20)
+      .sort((a, b) => (meta.better === -1 ? d3.ascending(a[f], b[f]) : d3.descending(a[f], b[f])));
+    const scope = rows.find((r) => r.key === FZ.scopeKey());
+    if (!data.length) { const p = document.createElement('div'); p.className = 'fz-empty'; p.textContent = 'No advisors with enough ROs.'; el.append(p); return; }
+    const W = Math.max(260, el.clientWidth || 300), rowH = 24, m = { t: 18, r: 52, b: 8 };
+    const H = m.t + data.length * rowH + m.b;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Advisors ranked by ' + (meta.label || f));
+    const probe = svg.append('g');
+    const lw = d3.max(data.map((d) => probe.append('text').text(d.adv).node().getComputedTextLength())) || 60;
+    probe.remove();
+    m.l = Math.ceil(lw) + 12;
+    const maxV = d3.max([...data.map((d) => d[f]), scope ? scope[f] : 0]);
+    const x = d3.scaleLinear().domain([0, maxV * 1.02 || 1]).range([m.l, W - m.r]);
+    const g = svg.append('g');
+    const rowsG = g.selectAll('g.r').data(data).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rowH})`);
+    rowsG.append('text').attr('x', m.l - 8).attr('y', rowH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').text((d) => d.adv)
+      .style('fill', (d) => FZ.adv && d.adv === FZ.adv ? 'var(--color-fg)' : null);
+    rowsG.append('rect').attr('x', m.l).attr('y', 4).attr('height', rowH - 8).attr('rx', 2).attr('width', (d) => Math.max(1, x(d[f]) - m.l))
+      .style('fill', (d) => FZ.placeColor(d.place)).style('opacity', (d) => FZ.adv && d.adv !== FZ.adv ? 0.35 : 1);
+    rowsG.append('text').attr('class', 'fz-end').attr('x', (d) => x(d[f]) + 6).attr('y', rowH / 2).attr('dy', '0.32em').text((d) => FZ.fmt(f, d[f]));
+    if (scope && scope[f] !== null) {
+      g.append('line').attr('x1', x(scope[f])).attr('x2', x(scope[f])).attr('y1', m.t - 4).attr('y2', H - m.b).style('stroke', 'var(--color-fg)').style('stroke-dasharray', '3 3').style('opacity', 0.7);
+      g.append('text').attr('x', x(scope[f])).attr('y', m.t - 7).attr('text-anchor', x(scope[f]) > W - 110 ? 'end' : 'middle').text(FZ.short(FZ.place) + ' ' + FZ.fmt(f, scope[f]));
+    }
+    const note = document.createElement('div'); note.className = 'fz-empty';
+    note.textContent = (meta.better === -1 ? 'Lowest first. ' : meta.better === 1 ? 'Highest first. ' : '') + 'Advisors with fewer than 20 closed ROs are left out.';
+    el.append(note);
+  });
+
+  dash.draw('heat', (el) => {
+    const { status, rows } = FZ.rows();
+    el.replaceChildren();
+    if (FZ.loadingState(el, status)) return;
+    if (status !== 'ok') { const p = document.createElement('div'); p.className = 'fz-empty'; p.textContent = status === 'error' ? 'This chart could not load.' : '—'; el.append(p); return; }
+    const f = FZ.field(FZ.metric);
+    const advs = rows.filter((r) => r.grp === 'pa' && (!FZ.place || r.place === FZ.place) && r.ros >= 20).sort((a, b) => d3.ascending(a.place, b.place) || d3.ascending(a.adv, b.adv));
+    const cells = rows.filter((r) => r.grp === 'wpa' && r.full_week && (!FZ.place || r.place === FZ.place));
+    const weeks = [...new Set(cells.map((r) => r.wk))].sort();
+    if (!advs.length || !weeks.length) { const p = document.createElement('div'); p.className = 'fz-empty'; p.textContent = 'No data for this selection.'; el.append(p); return; }
+    const look = new Map(cells.map((r) => [r.place + '|' + r.adv + '|' + r.wk, r]));
+    const ok = (r) => r && r.ros >= 5 && r[f] !== null && isFinite(r[f]);
+    const vals = cells.filter((r) => ok(r) && advs.some((a) => a.adv === r.adv && a.place === r.place)).map((r) => r[f]);
+    const lo = d3.quantile(vals.slice().sort(d3.ascending), 0.05), hi = d3.quantile(vals.slice().sort(d3.ascending), 0.95);
+    const op = d3.scaleLinear().domain([lo, hi === lo ? lo + 1 : hi]).range([0.1, 0.95]).clamp(true);
+    const W0 = Math.max(260, el.clientWidth || 300);
+    const svgP = d3.select(el).append('svg').attr('width', 10).attr('height', 10);
+    const lw = d3.max(advs.map((d) => svgP.append('text').text(d.adv).node().getComputedTextLength())) || 60;
+    svgP.remove();
+    const m = { t: 20, r: 4, b: 4, l: Math.ceil(lw) + 10 };
+    const cw = Math.max(26, (W0 - m.l - m.r) / weeks.length), ch = 22;
+    const W = m.l + m.r + cw * weeks.length, H = m.t + m.b + ch * advs.length;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Advisor by week grid of ' + ((FZ.META[f] || {}).label || f));
+    const g = svg.append('g');
+    const step = Math.max(1, Math.ceil(46 / cw));
+    g.selectAll('text.wk').data(weeks.filter((d, i) => i % step === 0)).join('text').attr('x', (d) => m.l + weeks.indexOf(d) * cw + cw / 2).attr('y', 12).attr('text-anchor', (d) => weeks.indexOf(d) === weeks.length - 1 ? 'end' : 'middle').text((d) => FZ.wkLabel(d));
+    advs.forEach((a, i) => {
+      const yy = m.t + i * ch;
+      g.append('text').attr('x', m.l - 8).attr('y', yy + ch / 2).attr('dy', '0.32em').attr('text-anchor', 'end').text(a.adv).style('fill', FZ.adv && a.adv === FZ.adv ? 'var(--color-fg)' : null);
+      weeks.forEach((w, j) => {
+        const r = look.get(a.place + '|' + a.adv + '|' + w);
+        const xx = m.l + j * cw;
+        const rect = g.append('rect').attr('x', xx + 1).attr('y', yy + 1).attr('width', cw - 2).attr('height', ch - 2).attr('rx', 2);
+        if (ok(r)) {
+          const o = op(r[f]);
+          rect.style('fill', FZ.placeColor(a.place)).style('fill-opacity', o);
+          if (cw >= 30) {
+            const t = g.append('text').attr('x', xx + cw / 2).attr('y', yy + ch / 2).attr('dy', '0.32em').attr('text-anchor', 'middle').text(FZ.fmt(f, r[f]).replace(/^0\./, '.')).style('fill', o > 0.55 ? 'var(--color-bg)' : 'var(--color-fg)').style('pointer-events', 'none');
+            if (t.node().getComputedTextLength() > cw - 4) t.remove();
+          }
+          rect.on('pointerenter', () => {
+            tip.replaceChildren();
+            const b = document.createElement('b'); b.textContent = a.adv + ', week of ' + FZ.wkLabel(w);
+            const d1 = document.createElement('div'); d1.textContent = ((FZ.META[f] || {}).label || f) + ': ' + FZ.fmt(f, r[f]);
+            const d2 = document.createElement('div'); d2.className = 'fz-tip-muted'; d2.textContent = r.ros + ' ROs closed';
+            tip.append(b, d1, d2); tip.hidden = false;
+            let left = xx + cw + 6; if (left + tip.offsetWidth > W) left = xx - tip.offsetWidth - 6;
+            tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (yy + ch) + 'px';
+          }).on('pointerleave', () => { tip.hidden = true; });
+        } else {
+          rect.style('fill', 'none').style('stroke', 'var(--cds-chart-grid)');
+        }
+      });
+    });
+    const tip = document.createElement('div'); tip.className = 'fz-tip'; tip.hidden = true; el.append(tip);
+  });
+
+  dash.draw('table', (tb) => {
+    const { status, rows } = FZ.rows();
+    tb.replaceChildren();
+    const cols = ['adv','place','ros','t_in_pr','t_out_pr','c_in_pr','c_out_pr','crt_med_min','crt_avg_hr','srt_med_min','srt_avg_hr','ign_ros','ign_pct','cs_avg','csi_avg'];
+    if (status !== 'ok') {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols.length;
+      td.textContent = status === 'loading' ? 'Loading…' : status === 'error' ? 'This table could not load.' : '—'; tr.append(td); tb.append(tr); return;
+    }
+    const scope = rows.find((r) => r.key === FZ.scopeKey());
+    const list = rows.filter((r) => r.grp === 'pa' && (!FZ.place || r.place === FZ.place));
+    const s = FZ.sort;
+    list.sort((a, b) => {
+      const va = a[s.col], vb = b[s.col];
+      if (va === null && vb === null) return 0; if (va === null) return 1; if (vb === null) return -1;
+      return (typeof va === 'string' ? d3.ascending(va, vb) : va - vb) * s.dir;
+    });
+    const totals = FZ.place ? rows.filter((r) => r.key === 'p||' + FZ.place + '|') : rows.filter((r) => r.grp === 'p' || r.grp === 'all').sort((a, b) => d3.ascending(a.grp === 'all', b.grp === 'all'));
+    const judge = (c, r) => {
+      if (!scope || r[c] === null || scope[c] === null || r.ros < 20) return '';
+      const better = (FZ.META[c] || {}).better;
+      if (!better) return '';
+      const thr = { csi_avg: 3, cs_avg: 0.1 }[c];
+      const d = (r[c] - scope[c]) * better;
+      if (thr !== undefined) return d >= thr ? 'fz-good' : d <= -thr ? 'fz-bad' : '';
+      const rel = scope[c] ? d / Math.abs(scope[c]) : 0;
+      return rel >= 0.2 ? 'fz-good' : rel <= -0.2 ? 'fz-bad' : '';
+    };
+    const make = (r, total) => {
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-key', FZ.enc(r.key).replace(/,/g, '%2C'));
+      if (total) tr.className = 'fz-total'; else if (FZ.adv && r.adv === FZ.adv) tr.className = 'fz-sel';
+      for (const c of cols) {
+        const td = document.createElement('td');
+        if (c === 'adv') td.textContent = total ? (r.grp === 'all' ? 'All advisors' : 'All advisors') : r.adv;
+        else if (c === 'place') td.textContent = r.grp === 'all' ? 'All rooftops' : FZ.short(r.place);
+        else { td.textContent = FZ.fmt(c, r[c]); if (!total) { const k = judge(c, r); if (k) td.className = k; } }
+        tr.append(td);
+      }
+      return tr;
+    };
+    tb.append(...list.map((r) => make(r, false)), ...totals.map((r) => make(r, true)));
+  });
+})();
+</script>
+
+<script>
+['drivers', 'csi_mix', 'csi_fleet'].forEach((id) => dash.loader(id, {
+  description: 'Reads the BigQuery result into rows.',
+  fn: ({answer, read}) => read.bigquery(answer),
+}));
+
+dash.calc('fleet_cmp', {
+  inputs: ['csi_fleet'],
+  title: 'LiveCSI, first 4 weeks vs last 4 weeks',
+  description: 'Average of the weekly LiveCSI for Fitzgerald and for all other Numa dealers, over the first four and last four full weeks.',
+  fn: (weeks) => {
+    const full = weeks.filter((w) => w.full_week === true || w.full_week === 'true').sort((a, b) => (a.wk < b.wk ? -1 : 1));
+    if (full.length < 8) return [];
+    const avg = (rows, k) => { const v = rows.map((r) => +r[k]).filter((x) => isFinite(x)); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null; };
+    const e = full.slice(0, 4), l = full.slice(-4);
+    return [
+      { who: 'Fitzgerald', early: avg(e, 'fitz_csi'), late: avg(l, 'fitz_csi') },
+      { who: 'Other Numa dealers', early: avg(e, 'fleet_csi'), late: avg(l, 'fleet_csi') },
+    ];
+  },
+});
+</script>
+
+<script>
+(function () {
+  const FZ = window.FZ;
+  const caches = {};
+  FZ.ds = function (id) {
+    const d = dash.data(id);
+    if (d.status !== 'ok' || !Array.isArray(d.data)) return { status: d.status, rows: [] };
+    if (!caches[id] || caches[id].src !== d.data) {
+      caches[id] = { src: d.data, rows: d.data.map((r) => {
+        const o = Object.assign({}, r);
+        for (const k of ['n', 'k', 'v', 'rate', 'csi', 'pos_pct', 'share_pct', 'fitz_n', 'fitz_csi', 'fleet_csi', 'fitz_pos_pct', 'fleet_pos_pct']) {
+          if (k in r) o[k] = (r[k] === null || r[k] === undefined || r[k] === '') ? null : +r[k];
+        }
+        if ('full_week' in r) o.full_week = r.full_week === true || r.full_week === 'true';
+        return o;
+      }) };
+    }
+    return { status: 'ok', rows: caches[id].rows };
+  };
+  const msg = (el, text) => { const p = document.createElement('div'); p.className = 'fz-empty'; p.textContent = text; el.append(p); };
+
+  dash.draw('drv', (el) => {
+    const { status, rows } = FZ.ds('drivers');
+    if (FZ.loadingState(el, status) || status !== 'ok') { el.textContent = '—'; return; }
+    const key = new URLSearchParams(el.getAttribute('data-where')).get('key');
+    const r = rows.find((x) => x.key === key);
+    const f = el.dataset.field;
+    const v = r ? r[f] : null;
+    el.textContent = v === null || v === undefined ? '—' : (f === 'rate' ? d3.format('.1f')(v) : d3.format(',')(v));
+  });
+
+  dash.draw('fleet', (el) => {
+    const t = dash.data('fleet_cmp');
+    if (FZ.loadingState(el, t.status) || t.status !== 'ok' || !Array.isArray(t.data)) { el.textContent = '—'; return; }
+    const who = new URLSearchParams(el.getAttribute('data-where')).get('who');
+    const r = t.data.find((x) => x.who === who);
+    const v = r ? r[el.dataset.field] : null;
+    el.textContent = v === null || v === undefined ? '—' : d3.format('.1f')(v);
+  });
+
+  dash.draw('fleetchart', (el) => {
+    const { status, rows } = FZ.ds('csi_fleet');
+    if (FZ.loadingState(el, status)) { el.replaceChildren(); return; }
+    if (status !== 'ok') { el.replaceChildren(); msg(el, status === 'error' ? 'This chart could not load.' : '—'); return; }
+    const wk = rows.filter((r) => r.full_week).sort((a, b) => d3.ascending(a.wk, b.wk));
+    const byWk = new Map(wk.map((r) => [r.wk, r]));
+    FZ.chart(el, {
+      weeks: wk.map((r) => r.wk), tick: (v) => d3.format('.0f')(v),
+      aria: 'Weekly average LiveCSI for Fitzgerald and for all other Numa dealers',
+      series: [
+        { name: 'Fitzgerald', color: dash.colors[0], pts: wk.map((r) => ({ x: r.wk, y: r.fitz_csi })) },
+        { name: 'Other Numa dealers', color: 'var(--cds-chart-muted)', pts: wk.map((r) => ({ x: r.wk, y: r.fleet_csi })) },
+      ],
+      info: (w) => { const r = byWk.get(w); return 'Positive: Fitzgerald ' + d3.format('.0f')(r.fitz_pos_pct) + '%, others ' + d3.format('.0f')(r.fleet_pos_pct) + '%'; },
+    });
+  });
+
+  // Dot plot: first 4 weeks (grey) vs last 4 weeks (colored by better/worse)
+  FZ.dumb = function (el, cfg) {
+    el.replaceChildren();
+    const rows = cfg.rows.filter((r) => r.a !== null || r.b !== null);
+    if (!rows.length) { msg(el, 'No data for this breakdown.'); return; }
+    const W = Math.max(260, el.clientWidth || 300), rowH = 26, m = { t: 6, r: 56, b: 6 };
+    const H = m.t + rows.length * rowH + m.b;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', cfg.aria);
+    const probe = svg.append('g');
+    const maxLabel = Math.min(W * 0.45, d3.max(rows.map((r) => probe.append('text').text(r.label).node().getComputedTextLength())) || 60);
+    probe.remove();
+    m.l = Math.ceil(maxLabel) + 12;
+    const vals = rows.flatMap((r) => [r.a, r.b]).filter((v) => v !== null && isFinite(v));
+    let lo = cfg.zero ? 0 : d3.min(vals), hi = d3.max(vals);
+    const pad = (hi - lo) * 0.08 || 1; if (!cfg.zero) lo -= pad; hi += pad;
+    const x = d3.scaleLinear().domain([lo, hi]).range([m.l, W - m.r]);
+    const g = svg.append('g');
+    const tip = document.createElement('div'); tip.className = 'fz-tip'; tip.hidden = true;
+    rows.forEach((r, i) => {
+      const y = m.t + i * rowH + rowH / 2;
+      const lab = g.append('text').attr('x', m.l - 8).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').text(r.label);
+      while (lab.node().getComputedTextLength() > maxLabel && lab.text().length > 4) lab.text(lab.text().slice(0, -2) + '…');
+      g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+      let col = dash.colors[0];
+      if (r.a !== null && r.b !== null && cfg.better) {
+        const d = (r.b - r.a) * cfg.better;
+        const rel = Math.abs(r.b - r.a) / (Math.abs(r.a) || 1);
+        col = rel < 0.03 ? 'var(--cds-chart-muted)' : d > 0 ? 'var(--color-ok)' : 'var(--color-bad)';
+      }
+      if (r.a !== null && r.b !== null) g.append('line').attr('x1', x(r.a)).attr('x2', x(r.b)).attr('y1', y).attr('y2', y).style('stroke', col).style('stroke-width', 2).style('opacity', 0.6);
+      if (r.a !== null) g.append('circle').attr('cx', x(r.a)).attr('cy', y).attr('r', 5).style('fill', 'var(--cds-chart-muted)');
+      if (r.b !== null) g.append('circle').attr('cx', x(r.b)).attr('cy', y).attr('r', 5.5).style('fill', col);
+      const endV = r.b !== null ? r.b : r.a;
+      const endX = Math.max(r.a !== null ? x(r.a) : -Infinity, r.b !== null ? x(r.b) : -Infinity);
+      g.append('text').attr('class', 'fz-end').attr('x', endX + 9).attr('y', y).attr('dy', '0.32em').text(cfg.fmt(endV));
+      g.append('rect').attr('x', 0).attr('y', y - rowH / 2).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+        .on('pointerenter', () => {
+          const b = document.createElement('b'); b.textContent = r.label;
+          const d1 = document.createElement('div'); d1.textContent = 'First 4 weeks: ' + (r.a === null ? '—' : cfg.fmt(r.a));
+          const d2 = document.createElement('div'); d2.textContent = 'Last 4 weeks: ' + (r.b === null ? '—' : cfg.fmt(r.b));
+          const parts = [b, d1, d2];
+          if (r.note) { const d3n = document.createElement('div'); d3n.className = 'fz-tip-muted'; d3n.textContent = r.note; parts.push(d3n); }
+          tip.replaceChildren(...parts); tip.hidden = false;
+          tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, m.l)) + 'px'; tip.style.top = (y + rowH / 2) + 'px';
+        })
+        .on('pointerleave', () => { tip.hidden = true; });
+    });
+    el.append(tip);
+  };
+
+  dash.draw('dumb', (el) => {
+    const kind = el.dataset.kind;
+    const src = ['mix_share', 'mix_csi', 'topic', 'auto'].includes(kind) ? 'csi_mix' : 'drivers';
+    const { status, rows } = FZ.ds(src);
+    if (FZ.loadingState(el, status)) { el.replaceChildren(); return; }
+    if (status !== 'ok') { el.replaceChildren(); msg(el, status === 'error' ? 'This chart could not load.' : '—'); return; }
+    const pair = (sec, labelOf, valOf, filter) => {
+      const sel = rows.filter((r) => r.sec === sec && (!filter || filter(r)));
+      const map = new Map();
+      for (const r of sel) {
+        const lab = labelOf(r);
+        if (!map.has(lab)) map.set(lab, { label: lab, a: null, b: null, an: null, bn: null });
+        const o = map.get(lab);
+        if (r.period === 'early') { o.a = valOf(r); o.an = r.n; } else if (r.period === 'late') { o.b = valOf(r); o.bn = r.n; }
+      }
+      return [...map.values()];
+    };
+    const pct = (v) => d3.format('.1f')(v) + '%';
+    const int = (v) => d3.format(',')(Math.round(v));
+    const one = (v) => d3.format('.1f')(v);
+    if (kind === 'ign_adv') {
+      const r = pair('ign_adv', (x) => x.d2, (x) => x.rate).filter((o) => (o.bn || 0) >= 50);
+      r.forEach((o) => { o.note = (o.an || 0) + ' → ' + (o.bn || 0) + ' customer texts'; });
+      r.sort((p, q) => d3.descending(p.b, q.b));
+      FZ.dumb(el, { rows: r, fmt: pct, better: -1, zero: true, aria: 'Ignore rate by advisor, first four weeks vs last four' });
+    } else if (kind === 'ign_prev') {
+      const r = pair('ign_prev_out', (x) => x.d1, (x) => x.k);
+      r.sort((p, q) => d3.descending(p.b || 0, q.b || 0));
+      FZ.dumb(el, { rows: r.slice(0, 8), fmt: int, better: -1, zero: true, aria: 'Ignored texts by the last store message before them' });
+    } else if (kind === 'ign_topic') {
+      const r = pair('ign_topic', (x) => x.d1, (x) => x.k);
+      r.sort((p, q) => d3.descending(p.b || 0, q.b || 0));
+      FZ.dumb(el, { rows: r, fmt: int, better: -1, zero: true, aria: 'Ignored texts by topic' });
+    } else if (kind === 'csi_reply') {
+      const r = pair('csi_reply', (x) => x.d1.replace(/^[a-d] /, ''), (x) => x.v);
+      r.forEach((o) => { o.note = 'ROs with LiveCSI: ' + (o.an || 0) + ' → ' + (o.bn || 0); });
+      const order = ['<15 min', '15-60 min', '1-4 h', '4 h+', 'No customer text answered'];
+      r.sort((p, q) => order.indexOf(p.label) - order.indexOf(q.label));
+      FZ.dumb(el, { rows: r, fmt: one, better: 1, aria: 'LiveCSI by staff reply speed' });
+    } else if (kind === 'mix_share') {
+      const r = pair('mix', (x) => x.d, (x) => x.share_pct);
+      r.sort((p, q) => d3.descending(p.b || 0, q.b || 0));
+      r.forEach((o) => { o.note = (o.an || 0) + ' → ' + (o.bn || 0) + ' conversations'; });
+      FZ.dumb(el, { rows: r, fmt: pct, zero: true, aria: 'Share of LiveCSI conversations by type' });
+    } else if (kind === 'mix_csi') {
+      const r = pair('mix', (x) => x.d, (x) => x.csi);
+      r.sort((p, q) => d3.descending(p.b || 0, q.b || 0));
+      FZ.dumb(el, { rows: r, fmt: one, better: 1, aria: 'LiveCSI by type of conversation' });
+    } else if (kind === 'topic') {
+      const r = pair('topic', (x) => x.d, (x) => x.csi).filter((o) => o.a !== null && o.b !== null);
+      r.sort((p, q) => d3.descending(p.bn || 0, q.bn || 0));
+      const top = r.slice(0, 12).sort((p, q) => d3.ascending(p.b - p.a, q.b - q.a));
+      top.forEach((o) => { o.note = o.an + ' → ' + o.bn + ' conversations'; });
+      FZ.dumb(el, { rows: top, fmt: one, better: 1, aria: 'LiveCSI by topic, first four weeks vs last four' });
+    } else if (kind === 'auto') {
+      const r = pair('auto', (x) => x.d, (x) => x.csi);
+      r.forEach((o) => { o.note = 'Conversations: ' + (o.an || 0) + ' → ' + (o.bn || 0); });
+      r.sort((p, q) => d3.descending(p.b || 0, q.b || 0));
+      FZ.dumb(el, { rows: r, fmt: one, aria: 'LiveCSI for conversations with and without the new automations' });
+    }
+  });
+})();
+</script>
+
+<script>
+(function () {
+  let reopen = [];
+  window.addEventListener('beforeprint', () => {
+    reopen = [];
+    document.querySelectorAll('.fz details').forEach((d) => { if (!d.open) { d.open = true; reopen.push(d); } });
+  });
+  window.addEventListener('afterprint', () => {
+    reopen.forEach((d) => { d.open = false; });
+    reopen = [];
+  });
+})();
+</script>
