@@ -1,0 +1,374 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ag { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.ag h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.ag h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.ag .lede { font-size: var(--cds-font-size-body); margin: var(--cds-gap-sm) 0 0; max-width: 72ch; line-height: 1.5; }
+.ag .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.ag .num { font-variant-numeric: tabular-nums; }
+.ag .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cds-gap-md); }
+.ag .tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.ag .tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+.ag .tile .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ag .controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.ag .controls label { display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-width: 0; }
+.ag .controls input[type=search] { font: inherit; font-size: var(--cds-font-size-body); padding: 6px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background-color: var(--color-bg); color: var(--color-fg); min-width: 0; width: 220px; max-width: 100%; }
+.ag .controls .chk { flex-direction: row; align-items: center; gap: 6px; padding-top: 14px; color: var(--color-fg); font-size: var(--cds-font-size-body); }
+.ag .section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.ag .chart { position: relative; min-height: 320px; }
+.ag .chart svg { display: block; width: 100%; }
+.ag .chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.ag .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ag .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.ag .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.5; color: var(--color-fg); max-width: 260px; z-index: 5; }
+.ag .tablewrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); max-height: 720px; overflow-y: auto; }
+.ag table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.ag th, .ag td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.ag th { position: sticky; top: 0; background: var(--color-panel); font-weight: var(--cds-font-weight-medium); cursor: pointer; user-select: none; z-index: 1; vertical-align: bottom; }
+.ag th.r, .ag td.r { text-align: right; }
+.ag th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+.ag th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+.ag th .grp { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+.ag tr.total td { background: var(--color-panel); font-weight: var(--cds-font-weight-medium); }
+.ag td.acct { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.ag .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; border: 1px solid currentColor; }
+.ag .bad { color: var(--color-bad); } .ag .warn { color: var(--color-warn); } .ag .ok { color: var(--color-ok); }
+.ag .more { align-self: flex-start; font: inherit; padding: 6px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background-color: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.ag details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.ag details dl { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 6px 16px; margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.ag details dt { font-weight: var(--cds-font-weight-medium); }
+.ag details dd { margin: 0; color: var(--color-fg-muted); }
+@media (max-width: 560px) { .ag details dl { grid-template-columns: 1fr; } }
+@media print { .ag .tablewrap { max-height: none; overflow: visible; } .ag .more, .ag .controls { display: none; } }
+</style>
+
+<div class="ag">
+  <header>
+    <h1 id="title">AA Availability Gap</h1>
+    <p class="lede" id="takeaway">Across <b data-draw="t_accts" data-source="fleet" data-field="accounts" data-row="0" class="num dash-skeleton">—</b> Appointment Agent accounts, the connected scheduler's first open slot is on average <b data-draw="t_sched" data-source="fleet" data-field="sched_avg_days" data-row="0" class="num dash-skeleton">—</b> days out, while customers ask for a time <b data-draw="t_cust" data-source="fleet" data-field="cust_avg_days" data-row="0" class="num dash-skeleton">—</b> days out. <b data-draw="t_con" data-source="fleet" data-field="constrained" data-row="0" class="num dash-skeleton">—</b> accounts open later than their customers ask.</p>
+    <p class="muted">Last 30 days of Appointment Agent booking sessions. Each row is one account and one service, plus an "All services" row per account.</p>
+  </header>
+
+  <div class="tiles" id="tiles">
+    <div class="tile"><span class="lbl">Scheduler: avg days to first open slot</span><span class="big dash-skeleton" data-draw="k_sched" data-source="fleet" data-field="sched_avg_days" data-row="0">—</span><span class="muted">Session-weighted, last 30 days</span></div>
+    <div class="tile"><span class="lbl">Customer: avg days out requested</span><span class="big dash-skeleton" data-draw="k_cust" data-source="fleet" data-field="cust_avg_days" data-row="0">—</span><span class="muted">First time asked per session</span></div>
+    <div class="tile"><span class="lbl">Gap (scheduler − customer)</span><span class="big dash-skeleton" data-draw="k_gap" data-source="fleet" data-field="gap_days" data-row="0">—</span><span class="muted">Above 0: first slot is later than customers want</span></div>
+    <div class="tile"><span class="lbl">Accounts opening later than asked</span><span class="big dash-skeleton" data-draw="k_con" data-source="fleet" data-field="constrained" data-row="0">—</span><span class="muted">"All services" gap above 0 days</span></div>
+  </div>
+
+  <div class="controls" id="filters">
+    <label for="f-acct">Account
+      <input type="search" id="f-acct" placeholder="Search account or group" autocomplete="off">
+    </label>
+    <label for="f-sched">Scheduler
+      <select class="dash-select" id="f-sched" data-draw="f_sched" data-source="gap" aria-label="Scheduler"></select>
+    </label>
+    <label for="f-svc">Service
+      <select class="dash-select" id="f-svc" data-draw="f_svc" data-source="gap" aria-label="Service"></select>
+    </label>
+    <label class="chk" for="f-gap"><input type="checkbox" id="f-gap"> Only where scheduler opens later than asked</label>
+  </div>
+
+  <section class="section" id="by-service">
+    <h2>Scheduler availability vs customer ask, by service</h2>
+    <p class="muted" data-draw="chart_scope">—</p>
+    <div class="legend"><span><i style="background: var(--cds-chart-muted)"></i>Scheduler: avg days to first open slot</span><span><i class="lg-cust"></i>Customer: avg days out requested</span><span><i style="background: var(--cds-chart-status-critical)"></i>Line red when the scheduler opens later than asked</span></div>
+    <div class="chart" id="svc-chart" data-draw="chart" data-source="gap svc_summary"></div>
+  </section>
+
+  <section class="section" id="table">
+    <h2>Every account, every service</h2>
+    <p class="muted" data-draw="tbl_count">—</p>
+    <div class="tablewrap">
+      <table data-source="gap" data-row-key="place_id,service" aria-label="Availability gap by account and service">
+        <thead><tr>
+          <th data-field="account" data-k="account">Account</th>
+          <th data-field="scheduler" data-k="scheduler">Scheduler</th>
+          <th data-field="service" data-k="service">Service</th>
+          <th class="r" data-field="sessions" data-k="sessions" data-num="1">Sessions</th>
+          <th data-field="next_available_slot" data-k="next_slot_days_from_now" data-num="1"><span class="grp">Scheduler</span>Next available</th>
+          <th class="r" data-field="sched_avg_days_out" data-k="sched_avg_days_out" data-num="1"><span class="grp">Scheduler</span>Avg days out</th>
+          <th class="r" data-field="pct_no_slots_returned" data-k="pct_no_slots_returned" data-num="1"><span class="grp">Scheduler</span>No slots %</th>
+          <th class="r" data-field="cust_avg_days_out" data-k="cust_avg_days_out" data-num="1"><span class="grp">Customer</span>Avg days out asked</th>
+          <th data-field="cust_avg_time_of_day" data-k="cust_avg_time_of_day"><span class="grp">Customer</span>Avg time asked</th>
+          <th data-field="cust_most_requested_hour" data-k="cust_most_requested_hour"><span class="grp">Customer</span>Top hour</th>
+          <th class="r" data-field="gap_avg_days" data-k="gap_avg_days" data-num="1"><span class="grp">Gap</span>Days</th>
+          <th class="r" data-field="pct_first_ask_rejected" data-k="pct_first_ask_rejected" data-num="1"><span class="grp">Gap</span>First ask refused %</th>
+          <th class="r" data-field="booking_rate_pct" data-k="booking_rate_pct" data-num="1">Booked %</th>
+        </tr></thead>
+        <tbody data-draw="rows"></tbody>
+      </table>
+    </div>
+    <button type="button" class="more" id="more">Show 200 more rows</button>
+  </section>
+
+  <details id="defs">
+    <summary>How each column is worked out</summary>
+    <dl>
+      <dt>AA account</dt><dd>A rooftop with at least 5 Appointment Agent booking sessions in the last 30 days that asked the scheduler for open times.</dd>
+      <dt>Scheduler</dt><dd>The integration the Appointment Agent books through (XTime, Tekion APC, DealerFX, Numa scheduler).</dd>
+      <dt>Next available</dt><dd>The earliest open slot the scheduler returned on the most recent lookup for that service, in the store's local time. "Stale" means that slot has already passed and no newer lookup has happened.</dd>
+      <dt>Scheduler avg days out</dt><dd>For each session and service, days from the customer's first lookup to the earliest slot the scheduler offered, averaged.</dd>
+      <dt>No slots %</dt><dd>Sessions where the scheduler answered but returned no open times.</dd>
+      <dt>Customer avg days out asked</dt><dd>Days from the session's first lookup to the time on the customer's first booking attempt (before any retries), averaged.</dd>
+      <dt>Avg time asked / Top hour</dt><dd>Average local time of day, and most common hour, of the customer's first booking attempt.</dd>
+      <dt>Gap</dt><dd>Scheduler avg days out minus customer avg days out. Above 0: the first opening is later than customers want, a sign of short capacity for that service. Below 0: customers book further out than the first opening.</dd>
+      <dt>First ask refused %</dt><dd>Customer's first requested time that the scheduler or DMS would not confirm.</dd>
+      <dt>Caveat</dt><dd>The customer's time is recorded when the agent tries to book, after it has offered open times, so requests lean toward times the scheduler showed. Sessions whose customer never reached a booking attempt count toward the scheduler side only.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+window.AG = { q: '', sched: '', svc: '', gapOnly: false, sortK: 'sessions', sortDir: -1, limit: 200 };
+const n = (v) => (v === null || v === undefined || v === '' ? null : +v);
+window.AG.n = n;
+
+dash.loader('gap', {
+  description: 'Waits for the BigQuery job, then reads every page of rows (3,000 per page).',
+  fn: async ({ answer, call, args, read }) => {
+    let a = answer;
+    const jobId = a.jobReference ? a.jobReference.jobId : a.jobId;
+    const location = (a.jobReference && a.jobReference.location) || a.location || 'US';
+    let tries = 0;
+    while (a.jobComplete === false && tries < 30) {
+      a = await call('get_query_results', { projectId: args.projectId, jobId, location, timeoutMs: 20000 }, { poll: true });
+      tries++;
+    }
+    const first = await read.bigquery(a);
+    let data = first.data.slice();
+    let tok = a.pageToken;
+    let pages = 0;
+    while (tok && pages < 10) {
+      const nxt = await call('get_query_results', { projectId: args.projectId, jobId: jobId || a.jobId, location, pageToken: tok, timeoutMs: 60000 });
+      const r = await read.bigquery(nxt);
+      data = data.concat(r.data);
+      tok = nxt.pageToken;
+      pages++;
+    }
+    return { data, columns: first.columns, truncated: !!tok, meta: first.meta };
+  }
+});
+
+dash.calc('svc_summary', {
+  title: 'By service, all accounts',
+  description: 'Session-weighted average of scheduler days-to-first-slot and customer requested days-out per service, across every AA account.',
+  inputs: ['gap'],
+  fn: (gap) => {
+    const m = new Map();
+    for (const r of gap) {
+      if (String(r.is_total) === 'true') continue;
+      const s = +r.sessions, a = r.sched_avg_days_out, c = r.cust_avg_days_out, q = +r.requests;
+      const o = m.get(r.service) || { service: r.service, sessions: 0, accounts: 0, sw: 0, ss: 0, cw: 0, cs: 0 };
+      o.sessions += s; o.accounts += 1;
+      if (a !== null && a !== '') { o.sw += s; o.ss += s * a; }
+      if (c !== null && c !== '' && q > 0) { o.cw += q; o.cs += q * c; }
+      m.set(r.service, o);
+    }
+    return [...m.values()].map((o) => ({
+      service: o.service, sessions: o.sessions, accounts: o.accounts,
+      sched_avg_days: o.sw ? Math.round(o.ss / o.sw * 10) / 10 : null,
+      cust_avg_days: o.cw ? Math.round(o.cs / o.cw * 10) / 10 : null,
+      gap_days: o.sw && o.cw ? Math.round((o.ss / o.sw - o.cs / o.cw) * 10) / 10 : null
+    })).sort((x, y) => y.sessions - x.sessions);
+  }
+});
+
+dash.calc('fleet', {
+  title: 'All AA accounts',
+  description: 'Session-weighted averages over every account\'s "All services" row, and the count of accounts whose gap is above 0 days.',
+  inputs: ['gap'],
+  fn: (gap) => {
+    let sw = 0, ss = 0, cw = 0, cs = 0, accts = 0, con = 0;
+    for (const r of gap) {
+      if (String(r.is_total) !== 'true') continue;
+      accts++;
+      const s = +r.sessions, q = +r.requests;
+      if (r.sched_avg_days_out !== null && r.sched_avg_days_out !== '') { sw += s; ss += s * r.sched_avg_days_out; }
+      if (r.cust_avg_days_out !== null && r.cust_avg_days_out !== '' && q > 0) { cw += q; cs += q * r.cust_avg_days_out; }
+      if (r.gap_avg_days !== null && r.gap_avg_days !== '' && +r.gap_avg_days > 0) con++;
+    }
+    const sa = sw ? ss / sw : null, ca = cw ? cs / cw : null;
+    return [{ accounts: accts, sched_avg_days: sa === null ? null : Math.round(sa * 10) / 10, cust_avg_days: ca === null ? null : Math.round(ca * 10) / 10, gap_days: sa !== null && ca !== null ? Math.round((sa - ca) * 10) / 10 : null, constrained: con }];
+  }
+});
+
+// ---- filtering helpers (shared) ----
+window.AG.filtered = function () {
+  const g = dash.data('gap');
+  if (g.status !== 'ok') return [];
+  const S = window.AG, q = S.q.trim().toLowerCase();
+  return g.data.filter((r) =>
+    (!q || String(r.account).toLowerCase().includes(q) || String(r.dealer_group || '').toLowerCase().includes(q)) &&
+    (!S.sched || r.scheduler === S.sched) &&
+    (!S.svc || r.service === S.svc) &&
+    (!S.gapOnly || (r.gap_avg_days !== null && r.gap_avg_days !== '' && +r.gap_avg_days > 0))
+  );
+};
+
+// ---- controls (listeners only) ----
+(function () {
+  const S = window.AG;
+  const redraw = () => { S.limit = 200; dash.draw('rows'); dash.draw('tbl_count'); dash.draw('chart'); dash.draw('chart_scope'); };
+  document.querySelectorAll('#f-acct').forEach((el) => el.addEventListener('input', () => { S.q = el.value; redraw(); }));
+  document.querySelectorAll('#f-gap').forEach((el) => el.addEventListener('change', () => { S.gapOnly = el.checked; redraw(); }));
+  document.querySelectorAll('#f-sched').forEach((el) => el.addEventListener('change', () => { S.sched = el.value; redraw(); }));
+  document.querySelectorAll('#f-svc').forEach((el) => el.addEventListener('change', () => { S.svc = el.value; redraw(); }));
+  document.querySelectorAll('#more').forEach((el) => el.addEventListener('click', () => { S.limit += 200; dash.draw('rows'); dash.draw('tbl_count'); }));
+  document.querySelectorAll('.ag th[data-k]').forEach((th) => th.addEventListener('click', () => {
+    const k = th.getAttribute('data-k');
+    if (S.sortK === k) S.sortDir *= -1; else { S.sortK = k; S.sortDir = th.hasAttribute('data-num') ? -1 : 1; }
+    document.querySelectorAll('.ag th[data-k]').forEach((h) => h.removeAttribute('aria-sort'));
+    th.setAttribute('aria-sort', S.sortDir > 0 ? 'ascending' : 'descending');
+    dash.draw('rows');
+  }));
+  document.querySelectorAll('.ag .lg-cust').forEach((e) => { e.style.background = dash.colors[0]; });
+  document.querySelectorAll('.ag th[data-k="sessions"]').forEach((th) => th.setAttribute('aria-sort', 'descending'));
+})();
+
+// ---- drawings ----
+const fmt1 = (v) => (v === null || v === undefined || v === '' ? '—' : d3.format('.1f')(+v));
+const fmtSigned = (v) => (v === null || v === undefined || v === '' ? '—' : (+v > 0 ? '+' : '') + d3.format('.1f')(+v));
+const fleetRow = () => { const f = dash.data('fleet'); return f.status === 'ok' && f.data && f.data[0] ? f.data[0] : null; };
+const tileDraw = (name, fn) => dash.draw(name, (el) => {
+  const r = fleetRow(), st = dash.data('fleet').status;
+  if (st !== 'loading') el.classList.remove('dash-skeleton');
+  el.textContent = r ? fn(r) : '—';
+});
+tileDraw('t_accts', (r) => d3.format(',')(r.accounts));
+tileDraw('t_sched', (r) => fmt1(r.sched_avg_days));
+tileDraw('t_cust', (r) => fmt1(r.cust_avg_days));
+tileDraw('t_con', (r) => d3.format(',')(r.constrained));
+tileDraw('k_sched', (r) => fmt1(r.sched_avg_days));
+tileDraw('k_cust', (r) => fmt1(r.cust_avg_days));
+tileDraw('k_gap', (r) => fmtSigned(r.gap_days));
+tileDraw('k_con', (r) => d3.format(',')(r.constrained));
+
+const optionsDraw = (name, key, allLabel) => dash.draw(name, (sel) => {
+  const g = dash.data('gap');
+  const vals = g.status === 'ok' ? [...new Set(g.data.map((r) => r[key]).filter((v) => v && v !== 'ALL SERVICES'))].sort() : [];
+  sel.replaceChildren(new Option(allLabel, ''), ...vals.map((v) => new Option(v)));
+  sel.value = window.AG[key === 'scheduler' ? 'sched' : 'svc'];
+});
+optionsDraw('f_sched', 'scheduler', 'All schedulers');
+optionsDraw('f_svc', 'service', 'All services');
+
+dash.draw('tbl_count', (el) => {
+  const g = dash.data('gap');
+  if (g.status !== 'ok') { el.textContent = g.status === 'error' ? 'The account table failed to load.' : 'Loading accounts…'; return; }
+  const rows = window.AG.filtered();
+  const accts = new Set(rows.map((r) => r.place_id)).size;
+  el.textContent = `${d3.format(',')(rows.length)} rows across ${d3.format(',')(accts)} accounts. Showing ${d3.format(',')(Math.min(rows.length, window.AG.limit))}. Click a column to sort.` + (g.truncated ? ' Some rows did not load.' : '');
+});
+
+dash.draw('rows', (tb) => {
+  const g = dash.data('gap');
+  if (g.status !== 'ok') { tb.replaceChildren(); return; }
+  const S = window.AG, k = S.sortK, dir = S.sortDir;
+  const numeric = document.querySelector(`.ag th[data-k="${k}"]`)?.hasAttribute('data-num');
+  const rows = window.AG.filtered().slice().sort((a, b) => {
+    let x = a[k], y = b[k];
+    if (numeric) { x = n(x); y = n(y); if (x === null) return 1; if (y === null) return -1; return (x - y) * dir; }
+    return String(x ?? '').localeCompare(String(y ?? '')) * dir;
+  }).slice(0, S.limit);
+  const cls = (v, good, bad) => (v === null ? '' : v >= bad ? 'bad' : v >= good ? 'warn' : '');
+  const frag = document.createDocumentFragment();
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', encodeURIComponent(r.place_id) + ',' + encodeURIComponent(r.service));
+    if (String(r.is_total) === 'true') tr.className = 'total';
+    const td = (text, c) => { const d = document.createElement('td'); d.textContent = text; if (c) d.className = c; tr.appendChild(d); return d; };
+    const a = td(r.account, 'acct'); a.title = r.dealer_group ? `${r.account} · ${r.dealer_group}` : r.account;
+    td(r.scheduler);
+    td(r.service === 'ALL SERVICES' ? 'All services' : r.service);
+    td(d3.format(',')(+r.sessions), 'r');
+    const ns = td(r.next_available_slot || 'None returned');
+    if (r.next_slot_status === 'stale (slot passed)') { const p = document.createElement('span'); p.className = 'pill warn'; p.textContent = 'stale'; ns.append(' ', p); }
+    td(fmt1(r.sched_avg_days_out), 'r');
+    const nsr = n(r.pct_no_slots_returned); td(nsr === null ? '—' : d3.format('.0f')(nsr), 'r ' + cls(nsr, 10, 25));
+    td(fmt1(r.cust_avg_days_out), 'r');
+    td(r.cust_avg_time_of_day || '—');
+    td(r.cust_most_requested_hour || '—');
+    const gp = n(r.gap_avg_days); td(fmtSigned(gp), 'r ' + (gp === null ? '' : gp >= 2 ? 'bad' : gp > 0 ? 'warn' : 'ok'));
+    const rj = n(r.pct_first_ask_rejected); td(rj === null ? '—' : d3.format('.0f')(rj), 'r ' + cls(rj, 10, 25));
+    const bk = n(r.booking_rate_pct); td(bk === null ? '—' : d3.format('.0f')(bk), 'r');
+    frag.appendChild(tr);
+  }
+  tb.replaceChildren(frag);
+  document.querySelectorAll('#more').forEach((b) => { b.hidden = window.AG.filtered().length <= S.limit; });
+});
+
+window.AG.chartRows = function () {
+  const S = window.AG;
+  const narrowed = S.q.trim() || S.sched;
+  if (!narrowed) {
+    const s = dash.data('svc_summary');
+    if (s.status !== 'ok') return { rows: [], scope: null };
+    return { rows: s.data.filter((r) => r.sessions >= 100 && (!S.svc || r.service === S.svc)).map((r) => ({ service: r.service, a: r.sched_avg_days, c: r.cust_avg_days, n: r.sessions })), scope: 'all' };
+  }
+  const rows = window.AG.filtered().filter((r) => String(r.is_total) !== 'true');
+  const m = new Map();
+  for (const r of rows) {
+    const o = m.get(r.service) || { service: r.service, sw: 0, ss: 0, cw: 0, cs: 0, n: 0 };
+    const s = +r.sessions, q = +r.requests; o.n += s;
+    if (n(r.sched_avg_days_out) !== null) { o.sw += s; o.ss += s * r.sched_avg_days_out; }
+    if (n(r.cust_avg_days_out) !== null && q > 0) { o.cw += q; o.cs += q * r.cust_avg_days_out; }
+    m.set(r.service, o);
+  }
+  return { rows: [...m.values()].map((o) => ({ service: o.service, a: o.sw ? o.ss / o.sw : null, c: o.cw ? o.cs / o.cw : null, n: o.n })).sort((x, y) => y.n - x.n).slice(0, 20), scope: 'filtered', accts: new Set(rows.map((r) => r.place_id)).size };
+};
+
+dash.draw('chart_scope', (el) => {
+  const g = dash.data('gap');
+  if (g.status !== 'ok') { el.textContent = '—'; return; }
+  const c = window.AG.chartRows();
+  el.textContent = c.scope === 'all'
+    ? 'All AA accounts, session-weighted, services with at least 100 sessions. Search an account or pick a scheduler to narrow it.'
+    : `Narrowed to ${c.accts} account${c.accts === 1 ? '' : 's'} by the filters above.`;
+});
+
+dash.draw('chart', (el) => {
+  const g = dash.data('gap');
+  if (g.status === 'error') { el.textContent = 'This chart could not load because the account query failed.'; return; }
+  if (g.status !== 'ok') { el.textContent = '—'; return; }
+  const { rows } = window.AG.chartRows();
+  const data = rows.filter((r) => r.a !== null || r.c !== null);
+  el.replaceChildren();
+  if (!data.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'No services match these filters.'; el.appendChild(p); return; }
+  const W = el.clientWidth || 600, rowH = 26;
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Dumbbell chart of average days to the scheduler\'s first open slot against average days out customers ask, per service');
+  const tmp = svg.append('g');
+  const labelW = d3.max(data, (d) => { const t = tmp.append('text').text(d.service); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 80;
+  tmp.remove();
+  const m = { top: 24, right: 40, bottom: 8, left: Math.ceil(labelW) + 14 };
+  const H = m.top + m.bottom + data.length * rowH;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const maxV = d3.max(data, (d) => Math.max(d.a ?? 0, d.c ?? 0)) || 1;
+  const x = d3.scaleLinear().domain([0, maxV * 1.08]).nice().range([m.left, W - m.right]);
+  const y = d3.scaleBand().domain(data.map((d) => d.service)).range([m.top, H - m.bottom]).padding(0.4);
+  const ticks = x.ticks(Math.max(2, Math.floor((W - m.left - m.right) / 70)));
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', m.top - 6).attr('y2', H - m.bottom).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', (t) => x(t)).attr('y', m.top - 10).attr('text-anchor', 'middle').text((t) => t + (t === ticks[ticks.length - 1] ? ' days' : ''));
+  svg.append('g').selectAll('text').data(data).join('text').attr('x', m.left - 10).attr('y', (d) => y(d.service) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => d.service);
+  const row = svg.append('g').selectAll('g').data(data).join('g');
+  row.append('line').attr('x1', (d) => x(d.a ?? d.c)).attr('x2', (d) => x(d.c ?? d.a)).attr('y1', (d) => y(d.service) + y.bandwidth() / 2).attr('y2', (d) => y(d.service) + y.bandwidth() / 2)
+    .style('stroke', (d) => (d.a !== null && d.c !== null && d.a > d.c ? 'var(--cds-chart-status-critical)' : 'var(--cds-chart-reference)')).style('stroke-width', 3);
+  row.filter((d) => d.a !== null).append('circle').attr('cx', (d) => x(d.a)).attr('cy', (d) => y(d.service) + y.bandwidth() / 2).attr('r', 6).style('fill', 'var(--cds-chart-muted)');
+  row.filter((d) => d.c !== null).append('circle').attr('cx', (d) => x(d.c)).attr('cy', (d) => y(d.service) + y.bandwidth() / 2).attr('r', 6).style('fill', dash.colors[0]);
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  row.append('rect').attr('x', m.left).attr('width', W - m.left - m.right).attr('y', (d) => y(d.service) - 4).attr('height', y.bandwidth() + 8).style('fill', 'transparent')
+    .on('pointermove', (ev, d) => {
+      const [px, py] = d3.pointer(ev, el);
+      const gap = d.a !== null && d.c !== null ? d.a - d.c : null;
+      tip.style('display', 'block').html('');
+      tip.append('div').style('font-weight', '600').text(d.service);
+      tip.append('div').text(`Scheduler first open slot: ${fmt1(d.a)} days`);
+      tip.append('div').text(`Customer asked: ${fmt1(d.c)} days out`);
+      tip.append('div').text(`Gap: ${fmtSigned(gap)} days · ${d3.format(',')(d.n)} sessions`);
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.min(px + 12, el.clientWidth - tw - 4) + 'px').style('top', (py + 12) + 'px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+</script>
