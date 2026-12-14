@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five Star service ROI report</title>
+<meta name="claude:search" content="Service department ROI report for a multi-store dealership group, one tab per live store. Each tab draws the store's inbound call flow and explains how that routing shapes the numbers, then shows totals and month-over-month charts for appointments booked by Numa, median response time, heat-case rate, heat cases who came back and happy repeat customers. Navy header, rounded pill tabs, bar charts. Similar to a quarterly business review or value report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Monda:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0b24);--card:light-dark(#fff,#15143a);--ink:light-dark(#08064A,#ECEBFA);--muted:light-dark(#66667e,#a9a8c7);--line:light-dark(#d6d5e8,#34325e);--peri:light-dark(#2D2BB3,#9b99f5);--pink:light-dark(#B93297,#ec86d1);--on:light-dark(#fff,#0c0b24);--wash:light-dark(rgba(45,43,179,.06),rgba(155,153,245,.09));--shadow:0 4px 16px rgba(8,6,74,.12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.m,h3,th,.tab,.lab{font-family:'Monda',sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1,h2{margin:0;font-weight:700;line-height:1.1}
+p,li{font-size:15.5px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.ticket{background:#08064A;color:#fff;border-radius:12px;padding:26px 28px 22px;margin-bottom:22px;box-shadow:var(--shadow)}
+.ticket .tid{font-size:13px;color:#B9B6E0}
+.ticket h1{font-size:clamp(30px,4.5vw,44px);margin:8px 0 6px}
+.ticket .sub{color:#C9C7E8;margin:0;max-width:70ch}
+.tf{margin-top:18px;padding-top:14px;border-top:1px solid #3a3878;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px}
+.tf b{display:block;font:700 13px 'Monda',sans-serif;color:#9A97D1;margin-bottom:2px}
+.tf span{font-size:14px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{font-size:14px;background:var(--card);border:1.33px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.tab.on{background:var(--peri);border-color:var(--peri);color:var(--on)}
+.tab:hover:not(.on){border-color:var(--peri);color:var(--peri)}
+.tab:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.panel{border:1.33px solid var(--line);border-radius:12px;padding:28px 26px 32px;background:var(--card);box-shadow:var(--shadow)}
+.sec{display:none}.sec.on{display:block}
+.panel h2{font-size:clamp(24px,3.2vw,32px);max-width:28ch}
+.lede{color:var(--muted);margin:8px 0 18px;max-width:75ch}
+h3{font-size:15px;font-weight:700;margin:30px 0 10px;color:var(--peri)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:18px 0 6px}
+.kpi{border:1.33px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .lab{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.kpi .v{font-size:34px;font-weight:700;line-height:1.05}
+.kpi .d{font-size:13.5px;color:var(--muted);margin-top:4px}
+.kpi.hero{background:var(--peri);border-color:var(--peri);color:var(--on)}
+.kpi.hero .lab,.kpi.hero .d{color:var(--on);opacity:.85}
+
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+.flowbox{border:1.33px solid var(--line);border-radius:12px;padding:14px;background:var(--wash)}
+.flowbox svg{display:block;width:100%;height:auto;min-width:520px;color:var(--ink)}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px}
+.nd rect{fill:var(--card);stroke:var(--peri);stroke-width:1.4}
+.nd text{fill:var(--ink)}
+.nd.n rect{fill:var(--peri)}.nd.n text{fill:var(--on)}
+.nd.v rect{stroke:var(--pink);stroke-dasharray:4 3}.nd.v text{fill:var(--pink)}
+.nd.c circle{fill:var(--muted)}
+.ln{stroke:var(--muted);stroke-width:1.3;fill:none}
+.lt{fill:var(--muted);font:700 12px 'Monda',sans-serif}
+.read{border-left:3px solid var(--pink);padding:2px 0 2px 16px}
+.read h3{margin-top:0;color:var(--pink)}
+.read li{margin-bottom:9px}
+.read ul{padding-left:18px;margin:0}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.chart{border:1.33px solid var(--line);border-radius:12px;padding:14px 14px 10px}
+.chart .ct{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.chart .ct b{font-size:15px}
+.chart .ct span{font-size:13px;color:var(--muted)}
+.cols{display:flex;align-items:flex-end;gap:5px;height:150px;margin-top:12px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.col i{font-style:normal;font-size:11.5px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
+.col div{width:100%;max-width:38px;background:var(--peri);border-radius:5px 5px 0 0;min-height:2px}
+.col.p div{opacity:.45}
+.col.s div{background:linear-gradient(var(--peri) var(--a),color-mix(in srgb,var(--peri) 25%,transparent) var(--a))}
+.mo{display:flex;gap:5px;border-top:1px solid var(--line);padding-top:5px}
+.mo span{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted)}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12.5px;color:var(--muted);font-weight:700}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+
+.bars{display:grid;gap:10px;margin-top:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14.5px}
+.bar .tr{background:var(--wash);border-radius:6px;height:22px;overflow:hidden}
+.bar .tr div{height:100%;background:var(--peri);border-radius:6px}
+.bar b{text-align:right}
+
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font:700 14px 'Monda',sans-serif;color:var(--peri);min-height:44px;display:flex;align-items:center}
+details li{font-size:14px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="ticket">
+  <div class="tid m">Service ROI report · since launch</div>
+  <h1>Five Star Automotive Group</h1>
+  <p class="sub">What Numa has delivered at each live service department, read against how that store routes its calls. The routing decides what each number means, so every store page starts with its call flow.</p>
+  <div class="tf">
+    <div><b>Stores</b><span>Gwinnett CDJR, MB Indianapolis, Ford of Lafayette</span></div>
+    <div><b>Period</b><span>Each store's launch through Dec 14, 2026</span></div>
+    <div><b>Source</b><span>Numa platform data, pulled Dec 14, 2026</span></div>
+    <div><b>Prepared by</b><span>Kyle Langan, Performance Architect</span></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Report sections">
+  <button class="tab on" data-t="group">Group overview</button>
+  <button class="tab" data-t="gwinnett">Gwinnett CDJR</button>
+  <button class="tab" data-t="mbindy">MB Indianapolis</button>
+  <button class="tab" data-t="lafayette">Ford of Lafayette</button>
+</nav>
+
+<div class="panel">
+
+<section class="sec on" id="group">
+  <h2>7,252 service appointments booked by Numa across the group</h2>
+  <p class="lede">One in three appointments created at these three stores since launch came through Numa. Only about 1 in 80 engaged customers became a heat case, and roughly one in five of those customers has since come back for another repair order.</p>
+  <div class="kpis" id="gk"></div>
+
+  <h3>Numa-booked appointments by month, all stores</h3>
+  <div class="chart"><div class="ct"><b>Appointments booked by Numa</b><span>Stacked by store · Dec is through the 14th</span></div><div id="gstack"></div></div>
+
+  <h3>How the stores compare</h3>
+  <div class="charts">
+    <div class="chart"><div class="ct"><b>Numa share of all appointments</b><span>since launch</span></div><div class="bars" id="cmp1"></div></div>
+    <div class="chart"><div class="ct"><b>Median response time</b><span>minutes, lower is better</span></div><div class="bars" id="cmp2"></div></div>
+    <div class="chart"><div class="ct"><b>Heat-case rate</b><span>% of engaged customers</span></div><div class="bars" id="cmp3"></div></div>
+    <div class="chart"><div class="ct"><b>Heat cases who came back</b><span>opened another RO</span></div><div class="bars" id="cmp4"></div></div>
+  </div>
+  <p class="note">Don't rank stores on these numbers alone. Each store gives Numa a different place in its call flow, and the stores launched months apart: Gwinnett has nine months of history, Lafayette four weeks. The store tabs explain what each number means there.</p>
+</section>
+
+<section class="sec" id="gwinnett"></section>
+<section class="sec" id="mbindy"></section>
+<section class="sec" id="lafayette"></section>
+
+<details>
+  <summary>How each number is calculated</summary>
+  <ul>
+    <li><b>Appointments booked by Numa:</b> appointments created by Numa (the appointment agent or a text conversation) since launch, counted by the month they were booked. "Share" divides them by every appointment created in the same period, including those booked by staff in Reynolds.</li>
+    <li><b>Median response time:</b> for each conversation that a customer starts by text, the clock minutes until a staff member first replies. The median is the middle conversation, so a few overnight gaps don't skew it.</li>
+    <li><b>Heat-case rate:</b> customers with a heat-case escalation, divided by customers who reached the store by text or call that month.</li>
+    <li><b>Heat cases who came back:</b> heat-case customers who opened a new repair order after the escalation.</li>
+    <li><b>Happy repeat customers:</b> customers who came back for a second repair order at least 14 days after their first, and who rated positive on Numa's LiveCSI (a predicted satisfaction score of 80 or more) in between. No survey or review responses were recorded at these stores, so LiveCSI stands in for survey results.</li>
+    <li>December is partial (through Dec 14). Ford of Lafayette counts its Ford Service and Trucks shops together. Stores in onboarding or cancellation are not included.</li>
+  </ul>
+</details>
+
+</div>
+</div>
+
+<script>
+{
+const S={
+ gwinnett:{name:'Gwinnett CDJR',city:'Stone Mountain, GA',launch:'Mar 11, 2026',
+  m:['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  numa:[113,133,125,305,950,887,903,794,684,247],all:[753,927,888,1309,1640,2023,1725,1561,1459,591],
+  heat:[1,5,5,7,7,9,11,18,12,9],ret:[1,2,4,4,0,1,1,3,0,2],eng:[593,660,647,883,1283,1242,1278,1178,1036,443],
+  frt:[41.9,42.1,53.0,44.4,47.8,52.5,64.5,45.9,67.0,74.9],gold:[2,33,61,71,88,125,95,77,60,29],rep:[3,56,96,131,133,188,167,133,120,70],
+  T:{numa:5141,all:12876,heat:84,ret:18,eng:6445,frt:54.4,gold:641,rep:1097},
+  title:'5,141 appointments booked by Numa, each from a caller the advisors couldn’t reach in time',
+  lede:'At Gwinnett, Numa only answers after the advisors have had their chance. That makes Numa’s appointments rescued business: they are callers who would otherwise have hung up or reached a voicemail.',
+  flow:[
+   {t:'Caller presses the appointment option',n:[{l:'Advisors',s:'ring 20s'},{l:'Numa',k:'n',s:'books it'}]},
+   {t:'Caller presses the status-check option',n:[{l:'Advisor group',s:'20s'},{l:'BDC',s:'10s'},{l:'Reception',s:'10s'},{l:'Numa',k:'n'}]},
+   {t:'Caller asks Numa for a person',n:[{l:'BDC ring group'},{l:'Voicemail',k:'v',s:'no loop back'}]}],
+  cap:'Numa sits at the end of both service paths. A caller who asks for a person leaves the loop for good.',
+  read:[
+   '<b>Appointments:</b> every Numa booking here followed 20 seconds with no advisor pickup. Read them as recovered appointments, not appointments taken away from the advisors.',
+   '<b>Numa’s share (40%)</b> shows how often callers wanted an appointment while advisors were busy. Numa bookings roughly tripled from June to July and have held at 700 to 950 a month since.',
+   '<b>Response time</b> is staff replying to texts. It rose to 67 to 75 minutes in Nov and Dec, the same weeks the phone routing changed. Watch it as more callers come through the advisors’ direct lines.',
+   '<b>Heat cases</b> stay rare (1.3% of customers) because a caller who asks for a person goes straight to the BDC ring group and isn’t looped back into Numa. 21% of heat-case customers have since returned for another RO.']},
+ mbindy:{name:'Mercedes-Benz of Indianapolis',city:'Indianapolis, IN',launch:'Aug 27, 2026',
+  m:['Aug','Sep','Oct','Nov','Dec'],
+  numa:[98,443,398,301,145],all:[282,1820,1821,1584,660],heat:[2,19,11,10,7],ret:[2,5,3,2,1],eng:[357,1577,1525,1314,710],
+  frt:[64.6,32.8,27.4,23.0,24.3],gold:[0,16,50,73,37],rep:[0,28,86,128,66],
+  T:{numa:1385,all:6167,heat:49,ret:13,eng:4158,frt:28.2,gold:176,rep:308},
+  title:'Response time cut from 65 to 24 minutes, while staff still take the first call',
+  lede:'Indianapolis gives its people the first chance at every daytime call: appointment callers reach the BDC first, and advisor calls ring five times. Numa takes what’s left, and the after-hours calls.',
+  flow:[
+   {t:'Press 1 for an appointment',n:[{l:'Service BDC'},{l:'Numa',k:'n',s:'books it'}]},
+   {t:'Press 2 for an advisor',n:[{l:'Advisors',s:'5 rings'},{l:'Numa',k:'n'}]},
+   {t:'After hours',n:[{l:'Numa',k:'n',s:'answers first'}]},
+   {t:'Caller asks for a person',n:[{l:'Service BDC',s:'30s'},{l:'Voicemail',k:'v'}]}],
+  cap:'Staff answer first during the day. After hours, Numa answers at the top of the call.',
+  read:[
+   '<b>Numa’s share (22%) is the lowest in the group, by design.</b> The BDC and the advisors get first pickup, so Numa’s bookings are overflow and after-hours callers. A lower share here means staff are answering, not that Numa is underperforming.',
+   '<b>Five rings, not three.</b> The store gave its staff more time before Numa steps in, so a missed call that reaches Numa has already waited longer. Fast follow-up matters even more.',
+   '<b>Response time fell by more than half</b>, from 65 minutes in the launch week to 23 to 24 minutes in Nov and Dec. It’s the clearest improvement in the group.',
+   '<b>Heat cases:</b> 1.2% of customers. Human requests end in voicemail rather than looping the caller back, so heat cases surface by text. 27% of heat-case customers have since opened another RO, the highest return rate in the group.']},
+ lafayette:{name:'Ford of Lafayette',city:'Lafayette, IN',launch:'Nov 18, 2026',
+  m:['Nov','Dec'],
+  numa:[328,398],all:[929,1282],heat:[5,7],ret:[0,0],eng:[560,722],frt:[13.4,16.9],gold:[0,3],rep:[0,8],
+  T:{numa:726,all:2211,heat:12,ret:0,eng:1128,frt:14.9,gold:3,rep:8},
+  title:'726 Numa bookings in the first four weeks, with the group’s fastest replies',
+  lede:'Lafayette sends scheduling straight to Numa. Press 1 in any department skips the advisors entirely, so the advisors’ time goes to customers already in the shop.',
+  flow:[
+   {t:'Main menu',choice:true,n:[{l:'1 Quick Lane'},{l:'2 Main Shop'},{l:'3 Heavy Truck'}]},
+   {t:'Then press 1 to schedule',n:[{l:'Numa',k:'n',s:'answers right away'}]},
+   {t:'Or press 2 for an advisor',n:[{l:'Advisor team',s:'~20s'},{l:'Numa',k:'n'}]},
+   {t:'Caller asks for a person',n:[{l:'Ring-back group',s:'10 advisors, 30s'},{l:'Ford reception'}]}],
+  cap:'Each department offers the same two choices. Scheduling goes straight to Numa, and a caller who asks for a person reaches a live team, never voicemail.',
+  read:[
+   '<b>Appointments here measure workload taken off the advisors,</b> not just rescued calls. Press 1 callers never ring an advisor, so a high Numa share is the goal. It was 33% in the first four weeks.',
+   '<b>The menu order changed in early December</b> (Quick Lane, Main Shop, Heavy Truck) so work lands with the right team. December numbers reflect the new order.',
+   '<b>Response time (15 min median)</b> is the fastest in the group. Hold it there as volume grows.',
+   '<b>Too early for return metrics.</b> Heat cases (12, or 1.1% of customers) haven’t had time to come back for another RO. Repeat and happy-repeat counts will become meaningful after about 90 days.']}
+};
+const fmt=n=>n.toLocaleString('en-US');
+const pct=(a,b,d=0)=>b?(100*a/b).toFixed(d)+'%':'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function flowSVG(lanes,label,uid){
+  const cw=7.1,gap=34,laneH=78,x0=58;let W=0;
+  const rows=lanes.map((ln,i)=>{
+    const y=i*laneH+26;let x=x0,out=`<text class="lt" x="14" y="${y-8}">${esc(ln.t)}</text>`;
+    if(!ln.choice) out+=`<g class="nd c"><circle cx="30" cy="${y+20}" r="6"/></g><line class="ln" x1="38" y1="${y+20}" x2="${x0-4}" y2="${y+20}" marker-end="url(#ar-${uid})"/>`;
+    ln.n.forEach((n,j)=>{
+      const w=Math.max(n.l.length*cw+26,(n.s||'').length*6.2+26,74);
+      if(j>0) out+=ln.choice?'':`<line class="ln" x1="${x-gap+2}" y1="${y+20}" x2="${x-5}" y2="${y+20}" marker-end="url(#ar-${uid})"/>`;
+      out+=`<g class="nd ${n.k||''}"><rect x="${x}" y="${y}" width="${w}" height="40" rx="20"/>`+
+        (n.s?`<text x="${x+w/2}" y="${y+17}" text-anchor="middle" font-size="13" font-weight="700">${esc(n.l)}</text><text x="${x+w/2}" y="${y+31}" text-anchor="middle" font-size="11">${esc(n.s)}</text>`
+            :`<text x="${x+w/2}" y="${y+25}" text-anchor="middle" font-size="13" font-weight="700">${esc(n.l)}</text>`)+`</g>`;
+      x+=w+(ln.choice?12:gap);
+    });
+    W=Math.max(W,x);return out;
+  }).join('');
+  const H=lanes.length*laneH+6;
+  return `<svg viewBox="0 0 ${Math.ceil(W)} ${H}" role="img" aria-label="${esc(label)}"><defs><marker id="ar-${uid}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor" opacity=".6"/></marker></defs>${rows}</svg>`;
+}
+
+function cols(vals,months,f,opts={}){
+  const max=Math.max(...vals.filter(v=>v!=null),1);
+  return `<div class="cols">${vals.map((v,i)=>{const p=i===vals.length-1&&months[i]==='Dec';
+    return `<div class="col${p?' p':''}"><i>${v==null?'—':f(v)}</i><div style="height:${v==null?0:Math.max(2,100*v/max)}%"></div></div>`}).join('')}</div>
+    <div class="mo">${months.map(m=>`<span>${m}</span>`).join('')}</div>`;
+}
+const kpi=(lab,v,d,hero)=>`<div class="kpi${hero?' hero':''}"><span class="lab">${lab}</span><div class="v">${v}</div><div class="d">${d}</div></div>`;
+
+function store(id){
+  const s=S[id],T=s.T,el=document.getElementById(id);
+  const hr=s.heat.map((h,i)=>s.eng[i]?100*h/s.eng[i]:null);
+  el.innerHTML=`
+  <h2>${esc(s.title)}</h2>
+  <p class="lede">${esc(s.name)} · ${esc(s.city)} · live since ${esc(s.launch)}. ${esc(s.lede)}</p>
+  <div class="split">
+    <figure><div class="flowbox scroll">${flowSVG(s.flow,'Call flow for '+s.name+' service. '+s.cap,id)}</div><figcaption>${esc(s.cap)}</figcaption></figure>
+    <div class="read"><h3>How to read this store’s numbers</h3><ul>${s.read.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+  </div>
+  <h3>Totals since launch</h3>
+  <div class="kpis">
+    ${kpi('Appointments booked by Numa',fmt(T.numa),pct(T.numa,T.all)+' of all '+fmt(T.all)+' appointments',1)}
+    ${kpi('Median response time',T.frt.toFixed(0)+' min','first staff reply to a customer text')}
+    ${kpi('Heat-case rate',pct(T.heat,T.eng,1),fmt(T.heat)+' of '+fmt(T.eng)+' engaged customers')}
+    ${kpi('Heat cases who came back',fmt(T.ret),pct(T.ret,T.heat)+' opened another RO')}
+    ${kpi('Happy repeat customers',fmt(T.gold),pct(T.gold,T.rep)+' of '+fmt(T.rep)+' repeat customers')}
+  </div>
+  <h3>Month over month</h3>
+  <div class="charts">
+    <div class="chart"><div class="ct"><b>Appointments booked by Numa</b><span>${fmt(T.numa)} total</span></div>${cols(s.numa,s.m,fmt)}</div>
+    <div class="chart"><div class="ct"><b>Median response time</b><span>minutes, lower is better</span></div>${cols(s.frt,s.m,v=>v.toFixed(0))}</div>
+    <div class="chart"><div class="ct"><b>Heat-case rate</b><span>% of engaged customers</span></div>${cols(hr,s.m,v=>v.toFixed(1)+'%')}</div>
+    <div class="chart"><div class="ct"><b>Happy repeat customers</b><span>by month of return visit</span></div>${cols(s.gold,s.m,fmt)}</div>
+  </div>
+  <p class="note">The lighter December bar covers Dec 1–14 only.</p>
+  <h3>Monthly detail</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Month</th><th>Numa appts</th><th>All appts</th><th>Numa share</th><th>Median response (min)</th><th>Engaged customers</th><th>Heat cases</th><th>Came back</th><th>Repeat customers</th><th>Happy repeat</th></tr></thead>
+    <tbody>${s.m.map((m,i)=>`<tr><td>${m}${m==='Dec'?' (to 14th)':''}</td><td>${fmt(s.numa[i])}</td><td>${fmt(s.all[i])}</td><td>${pct(s.numa[i],s.all[i])}</td><td>${s.frt[i].toFixed(1)}</td><td>${fmt(s.eng[i])}</td><td>${s.heat[i]}</td><td>${s.ret[i]}</td><td>${fmt(s.rep[i])}</td><td>${fmt(s.gold[i])}</td></tr>`).join('')}
+    <tr class="tot"><td>Since launch</td><td>${fmt(T.numa)}</td><td>${fmt(T.all)}</td><td>${pct(T.numa,T.all)}</td><td>${T.frt.toFixed(1)}</td><td>${fmt(T.eng)}</td><td>${T.heat}</td><td>${T.ret}</td><td>${fmt(T.rep)}</td><td>${fmt(T.gold)}</td></tr></tbody>
+  </table></div>
+  <p class="note">The "Since launch" row counts each customer once, so engaged customers don't add up across months. Heat cases are counted in the month of their first escalation, and repeat customers in the month of their return visit.</p>`;
+}
+['gwinnett','mbindy','lafayette'].forEach(store);
+
+const G={numa:7252,all:21254,heat:145,ret:31,eng:11731,frt:34.6,gold:820,rep:1413};
+document.getElementById('gk').innerHTML=
+  kpi('Appointments booked by Numa',fmt(G.numa),pct(G.numa,G.all)+' of all '+fmt(G.all)+' appointments',1)+
+  kpi('Median response time','35 min','first staff reply, all three stores')+
+  kpi('Heat-case rate',pct(G.heat,G.eng,1),fmt(G.heat)+' of '+fmt(G.eng)+' engaged customers')+
+  kpi('Heat cases who came back',fmt(G.ret),pct(G.ret,G.heat)+' opened another RO')+
+  kpi('Happy repeat customers',fmt(G.gold),pct(G.gold,G.rep)+' of '+fmt(G.rep)+' repeat customers');
+
+const months=['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ser=[['gwinnett',1],['mbindy',.62],['lafayette',.3]];
+const val=(id,m)=>{const s=S[id],i=s.m.indexOf(m);return i<0?0:s.numa[i]};
+const tot=months.map(m=>ser.reduce((a,[id])=>a+val(id,m),0)),mx=Math.max(...tot);
+document.getElementById('gstack').innerHTML=`<div class="cols" style="height:190px">${months.map((m,i)=>`<div class="col${m==='Dec'?' p':''}"><i>${fmt(tot[i])}</i>${ser.slice().reverse().map(([id,o])=>{const v=val(id,m);return v?`<div title="${S[id].name}: ${fmt(v)}" style="height:${100*v/mx}%;opacity:${o};border-radius:0"></div>`:''}).join('')}</div>`).join('')}</div>
+<div class="mo">${months.map(m=>`<span>${m}</span>`).join('')}</div>
+<p class="note">${ser.map(([id,o])=>`<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:12px;height:12px;border-radius:3px;background:var(--peri);opacity:${o}"></span>${S[id].name} (${fmt(S[id].T.numa)})</span>`).join('')}</p>`;
+
+const bars=(el,rows,f)=>{const mx=Math.max(...rows.map(r=>r[1]),1e-9);document.getElementById(el).innerHTML=rows.map(([n,v,lab])=>`<div class="bar"><span>${n}</span><div class="tr"><div style="width:${100*v/mx}%"></div></div><b>${lab||f(v)}</b></div>`).join('')};
+const short={gwinnett:'Gwinnett',mbindy:'MB Indy',lafayette:'Lafayette'};
+const ids=Object.keys(short);
+bars('cmp1',ids.map(id=>[short[id],S[id].T.numa/S[id].T.all*100]),v=>v.toFixed(0)+'%');
+bars('cmp2',ids.map(id=>[short[id],S[id].T.frt]),v=>v.toFixed(0)+' min');
+bars('cmp3',ids.map(id=>[short[id],S[id].T.heat/S[id].T.eng*100]),v=>v.toFixed(1)+'%');
+bars('cmp4',ids.map(id=>[short[id],S[id].T.heat?S[id].T.ret/S[id].T.heat*100:0,S[id].T.ret+' of '+S[id].T.heat]),v=>v);
+
+const tabs=[...document.querySelectorAll('.tab')],secs=[...document.querySelectorAll('.sec')];
+const show=id=>{if(!S[id]&&id!=='group')id='group';tabs.forEach(t=>t.classList.toggle('on',t.dataset.t===id));secs.forEach(x=>x.classList.toggle('on',x.id===id))};
+tabs.forEach(t=>t.addEventListener('click',()=>{history.replaceState(null,'',t.dataset.t==='group'?location.pathname:'#'+t.dataset.t);show(t.dataset.t)}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||'group');
+}
+</script>
+</body>
+</html>
