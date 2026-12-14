@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Five Star phone trees and rosters</title>
-<meta name="claude:search" content="Supplement to a dealership group's service ROI report: an outline of each service department's inbound phone tree and its staff roster, one tab per store, plus stores still to launch. Indented call-flow outlines with the AI assistant step highlighted, and roster tables with name and role. Navy header, rounded pill tabs. Similar to an implementation reference sheet or call routing directory.">
+<meta name="claude:search" content="Reference sheet for a dealership group: an outline of each service department's inbound phone tree and its staff roster, with every store stacked down one page so it prints as a single PDF, plus stores still to launch. Indented call-flow outlines with the AI assistant step highlighted, and roster tables with name and role. Navy header, white store cards. Similar to an implementation reference sheet or call routing directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Monda:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +111,32 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .tag.f{background:color-mix(in srgb,var(--pink) 14%,transparent);color:var(--pink)}
 .pend{border:1.33px solid var(--line);border-radius:12px;padding:20px 22px;margin-top:18px}
 .pend h2{font-size:24px}
+.stores{display:grid;gap:22px}
+.store h2{font-size:clamp(24px,3vw,30px)}
+@media print{
+ @page{margin:12mm}
+ :root{color-scheme:light}
+ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .wrap{max-width:none;padding:0}
+ .ticket,.panel{box-shadow:none}
+ .store{break-before:page}
+ .store:first-child{break-before:auto}
+ .cols2{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ .flowbox svg{min-width:0}
+ tr,.tree li{break-inside:avoid}
+ body{font-size:13px}
+ .ticket{padding:16px 20px 14px;margin-bottom:12px}
+ .ticket h1{font-size:28px}
+ .tf{margin-top:10px;padding-top:8px}
+ .panel{padding:16px 18px}
+ .stores{gap:0}
+ .lede{font-size:13px;margin:4px 0 8px}
+ h3{margin:10px 0 6px}
+ .tree li{font-size:12.5px;margin:3px 0}
+ table{font-size:12px}th,td{padding:4px 6px}
+ .note{font-size:11.5px}
+ .store h2{font-size:22px}
+}
 details{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;font:700 14px 'Monda',sans-serif;color:var(--peri);min-height:44px;display:flex;align-items:center}
 details li{font-size:14px;margin-bottom:6px}
@@ -119,9 +145,9 @@ details li{font-size:14px;margin-bottom:6px}
 <body>
 <div class="wrap">
 <header class="ticket">
-  <div class="tid m">Supplement to the service ROI report</div>
+  <div class="tid m">Service phone routing and staff</div>
   <h1>Five Star phone trees and rosters</h1>
-  <p class="sub">How each service department routes its calls and who is on its team. Use it next to the ROI report: the routing explains what each store's numbers mean.</p>
+  <p class="sub">How each service department routes its calls and who is on its team.</p>
   <div class="tf">
     <div><b>Live stores</b><span>Gwinnett CDJR, MB Indianapolis, Ford of Lafayette</span></div>
     <div><b>Pending launch</b><span>Albany Hyundai + Albany CDJR, Milledgeville CDJR FIAT</span></div>
@@ -129,21 +155,14 @@ details li{font-size:14px;margin-bottom:6px}
     <div><b>Prepared by</b><span>Kyle Langan, Performance Architect</span></div>
   </div>
 </header>
-<nav class="tabs" aria-label="Stores">
-  <button class="tab on" data-t="gwinnett">Gwinnett CDJR</button>
-  <button class="tab" data-t="mbindy">MB Indianapolis</button>
-  <button class="tab" data-t="lafayette">Ford of Lafayette</button>
-  <button class="tab" data-t="albany">Albany Hyundai + CDJR</button>
-  <button class="tab" data-t="milledgeville">Milledgeville CDJR</button>
-</nav>
-<div class="panel">
-<section class="sec on" id="gwinnett"></section>
-<section class="sec" id="mbindy"></section>
-<section class="sec" id="lafayette"></section>
-<section class="sec" id="albany"></section>
-<section class="sec" id="milledgeville"></section>
-<p class="note" style="margin-top:26px">Numa steps are highlighted in blue and voicemail endings in pink.</p>
+<div class="stores">
+<section class="panel store" id="gwinnett"></section>
+<section class="panel store" id="mbindy"></section>
+<section class="panel store" id="lafayette"></section>
+<section class="panel store" id="albany"></section>
+<section class="panel store" id="milledgeville"></section>
 </div>
+<p class="note" style="margin-top:18px">Numa steps are highlighted in blue and voicemail endings in pink.</p>
 </div>
 <script>
 {
@@ -234,11 +253,6 @@ const LIVE={gwinnett:['Gwinnett CDJR','Stone Mountain, GA · live since Mar 11, 
 const block=(tr,rows,foot,rh)=>`<div class="cols2"><div><h3>Phone tree</h3><div class="tree">${tree(tr)}</div></div><div><h3>${rh}</h3><div class="scroll"><table class="rost stack"><thead><tr><th>Name</th><th>Role</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div><p class="note">${foot}</p></div></div>`;
 Object.entries(LIVE).forEach(([id,[n,sub]])=>{const u=SU[id];document.getElementById(id).innerHTML=`<h2>${n}</h2><p class="lede">${sub}. Source: ${u.asof}.</p>`+block(u.tree,u.roster,u.foot,'Roster')});
 ['albany','milledgeville'].forEach((id,i)=>{const p=PEND[i];document.getElementById(id).innerHTML=`<h2>${p.name}</h2><p class="lede">${p.city} · ${p.status}.</p>`+block(p.tree,p.roster,p.foot,'Known contacts')});
-const tabs=[...document.querySelectorAll('.tab')],secs=[...document.querySelectorAll('.sec')];
-const show=id=>{if(!secs.some(x=>x.id===id))id='gwinnett';tabs.forEach(t=>t.classList.toggle('on',t.dataset.t===id));secs.forEach(x=>x.classList.toggle('on',x.id===id))};
-tabs.forEach(t=>t.addEventListener('click',()=>{history.replaceState(null,'','#'+t.dataset.t);show(t.dataset.t)}));
-window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-show(location.hash.slice(1));
 }
 </script>
 </body>
