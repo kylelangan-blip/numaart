@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Five Star phone trees and rosters</title>
-<meta name="claude:search" content="Supplement to a dealership group's service ROI report: an outline of each service department's inbound phone tree and its staff roster, one tab per store, plus stores still to launch. Indented call-flow outlines with the AI assistant step highlighted, and roster tables with role and setup notes. Navy header, rounded pill tabs. Similar to an implementation reference sheet or call routing directory.">
+<meta name="claude:search" content="Supplement to a dealership group's service ROI report: an outline of each service department's inbound phone tree and its staff roster, one tab per store, plus stores still to launch. Indented call-flow outlines with the AI assistant step highlighted, and roster tables with name and role. Navy header, rounded pill tabs. Similar to an implementation reference sheet or call routing directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Monda:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -142,7 +142,7 @@ details li{font-size:14px;margin-bottom:6px}
 <section class="sec" id="lafayette"></section>
 <section class="sec" id="albany"></section>
 <section class="sec" id="milledgeville"></section>
-<p class="note" style="margin-top:26px">Numa steps are highlighted in blue and voicemail endings in pink. Tags in the roster flag phone forwards that need a fix or retest.</p>
+<p class="note" style="margin-top:26px">Numa steps are highlighted in blue and voicemail endings in pink.</p>
 </div>
 </div>
 <script>
@@ -231,7 +231,7 @@ const PEND=[
   foot:'The roster sheet is blank. Reynolds integration approval is pending.'}];
 
 const LIVE={gwinnett:['Gwinnett CDJR','Stone Mountain, GA · live since Mar 11, 2026'],mbindy:['Mercedes-Benz of Indianapolis','Indianapolis, IN · live since Aug 27, 2026'],lafayette:['Ford of Lafayette','Lafayette, IN · live since Nov 18, 2026']};
-const block=(tr,rows,foot,rh)=>`<div class="cols2"><div><h3>Phone tree</h3><div class="tree">${tree(tr)}</div></div><div><h3>${rh}</h3><div class="scroll"><table class="rost stack"><thead><tr><th>Name</th><th>Role</th><th>Notes</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="note">${foot}</p></div></div>`;
+const block=(tr,rows,foot,rh)=>`<div class="cols2"><div><h3>Phone tree</h3><div class="tree">${tree(tr)}</div></div><div><h3>${rh}</h3><div class="scroll"><table class="rost stack"><thead><tr><th>Name</th><th>Role</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div><p class="note">${foot}</p></div></div>`;
 Object.entries(LIVE).forEach(([id,[n,sub]])=>{const u=SU[id];document.getElementById(id).innerHTML=`<h2>${n}</h2><p class="lede">${sub}. Source: ${u.asof}.</p>`+block(u.tree,u.roster,u.foot,'Roster')});
 ['albany','milledgeville'].forEach((id,i)=>{const p=PEND[i];document.getElementById(id).innerHTML=`<h2>${p.name}</h2><p class="lede">${p.city} · ${p.status}.</p>`+block(p.tree,p.roster,p.foot,'Known contacts')});
 const tabs=[...document.querySelectorAll('.tab')],secs=[...document.querySelectorAll('.sec')];
