@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Five Star service ROI report</title>
-<meta name="claude:search" content="Service department ROI report for a multi-store dealership group, one tab per live store. Each tab draws the store's inbound call flow and explains how that routing shapes the numbers, then shows totals and month-over-month charts for appointment leads captured versus appointments actually booked, median response time, heat-case rate, heat cases who came back and happy repeat customers. Navy header, rounded pill tabs, bar charts. Similar to a quarterly business review or value report.">
+<meta name="claude:search" content="Service department ROI report for a multi-store dealership group, one tab per live store. Each tab draws the store's inbound call flow and explains how that routing shapes the numbers, then shows totals and month-over-month charts for appointment leads captured versus appointments actually booked, median response time, heat-case rate, heat cases who came back and happy repeat customers. Navy header, rounded pill tabs, bar charts. Each store tab ends with an outline of its phone tree and staff roster, and a separate tab covers stores still to launch. Similar to a quarterly business review or value report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Monda:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -95,6 +95,22 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .bar .tr div{height:100%;background:var(--peri);border-radius:6px}
 .bar b{text-align:right}
 
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:18px;padding-left:14px;border-left:1.5px solid var(--line)}
+.tree li{position:relative;margin:6px 0;font-size:15px}
+.tree ul>li::before{content:'';position:absolute;left:-14px;top:.8em;width:10px;border-top:1.5px solid var(--line)}
+.tree .nm{color:var(--peri);font-weight:700}
+.tree .vm{color:var(--pink);font-weight:700}
+.tree .ph{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.setup{margin-top:34px;padding-top:6px;border-top:2px solid var(--ink)}
+.setup h2{font-size:clamp(22px,2.6vw,26px);margin-top:18px}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:860px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.rost td,.rost th{text-align:left;white-space:normal}
+.tag{display:inline-block;font:700 11.5px 'Monda',sans-serif;padding:2px 8px;border-radius:999px;background:var(--wash);color:var(--peri);margin-right:4px}
+.tag.f{background:color-mix(in srgb,var(--pink) 14%,transparent);color:var(--pink)}
+.pend{border:1.33px solid var(--line);border-radius:12px;padding:20px 22px;margin-top:18px}
+.pend h2{font-size:24px}
 details{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;font:700 14px 'Monda',sans-serif;color:var(--peri);min-height:44px;display:flex;align-items:center}
 details li{font-size:14px;margin-bottom:6px}
@@ -120,6 +136,7 @@ details li{font-size:14px;margin-bottom:6px}
   <button class="tab" data-t="gwinnett">Gwinnett CDJR</button>
   <button class="tab" data-t="mbindy">MB Indianapolis</button>
   <button class="tab" data-t="lafayette">Ford of Lafayette</button>
+  <button class="tab" data-t="pending">Pending launch</button>
 </nav>
 
 <div class="panel">
@@ -145,6 +162,7 @@ details li{font-size:14px;margin-bottom:6px}
 <section class="sec" id="gwinnett"></section>
 <section class="sec" id="mbindy"></section>
 <section class="sec" id="lafayette"></section>
+<section class="sec" id="pending"></section>
 
 <details>
   <summary>How each number is calculated</summary>
@@ -157,7 +175,8 @@ details li{font-size:14px;margin-bottom:6px}
     <li><b>Heat-case rate:</b> customers with a heat-case escalation, divided by customers who reached the store by text or call that month.</li>
     <li><b>Heat cases who came back:</b> heat-case customers who opened a new repair order after the escalation.</li>
     <li><b>Happy repeat customers:</b> customers who came back for a second repair order at least 14 days after their first, and who rated positive on Numa's LiveCSI (a predicted satisfaction score of 80 or more) in between. No survey or review responses were recorded at these stores, so LiveCSI stands in for survey results.</li>
-    <li>December is partial (through Dec 14). Ford of Lafayette counts its Ford Service and Trucks shops together. Stores in onboarding or cancellation are not included.</li>
+    <li>December is partial (through Dec 14). Ford of Lafayette counts its Ford Service and Trucks shops together. Stores in onboarding or cancellation are not in the ROI totals.</li>
+    <li><b>Phone trees and rosters</b> come from each store’s Numa roster sheet and setup calls, as of Dec 14, 2026.</li>
   </ul>
 </details>
 
@@ -256,6 +275,92 @@ function funnel(leads,won,months){const max=Math.max(...leads,1);
   return `<div class="cols">${leads.map((v,i)=>`<div class="col${months[i]==='Dec'&&i===leads.length-1?' p':''}" title="${months[i]}: ${fmt(won[i])} booked of ${fmt(v)} leads"><i>${fmt(won[i])} of ${fmt(v)}</i><div class="lead" style="height:${Math.max(2,100*v/max)}%"><b style="height:${100*won[i]/v}%"></b></div></div>`).join('')}</div><div class="mo">${months.map(m=>`<span>${m}</span>`).join('')}</div>`;}
 const kpi=(lab,v,d,hero)=>`<div class="kpi${hero?' hero':''}"><span class="lab">${lab}</span><div class="v">${v}</div><div class="d">${d}</div></div>`;
 
+
+const N=t=>`<span class="nm">${t}</span>`, V=t=>`<span class="vm">${t}</span>`, P=t=>` <span class="ph">${t}</span>`;
+const SU={
+ gwinnett:{asof:'Roster sheet (Oct 22 update + Nov 17 changes) and phone tree live since Nov 25',
+  tree:[{t:'<b>Service line</b>',c:[
+    {t:'Appointment option',c:['BDC rings · 20s',N('Numa')+' captures the request'+P('(470) 592-6211'),'Team books the appointment in Reynolds']},
+    {t:'Status-check option',c:['Advisor ring group · 20s','BDC · 10s','Reception · 10s',N('Numa')+P('(470) 703-6842')]}]},
+   {t:'<b>Customer asks Numa for a person</b>',c:['BDC ring group'+P('(470) 427-4060'),V('Voicemail')+' (never routed back to Numa)']},
+   {t:'<b>Change control</b>',c:['Only Miguel Seda or GM Shawn Evans can approve phone changes']}],
+  roster:[
+   ['Miguel Seda','Fixed Ops Director','Store point of contact'],
+   ['Shawn Evans','General Manager','Approves phone changes'],
+   ['Garrett Stettler','Manager','Moved to the manager team Nov 17'],
+   ['John Wright','Service Manager','<span class="tag f">Forward did not connect</span>'],
+   ['Honyst Lewis','BDC','<span class="tag f">Forward mapped to wrong number</span>'],
+   ['Anitra Landry','BDC','<span class="tag">Forward tested</span>'],
+   ['Sarina Sadeghi','BDC','Not yet on the roster sheet'],
+   ['Gloria Verdugo','BDC','Not yet on the roster sheet'],
+   ['Tierra Braddy','Service Advisor','<span class="tag">Forward tested</span>'],
+   ['Dean Phillips','Service Advisor','<span class="tag">Forward tested</span>'],
+   ['Salmaan Chauhdry','Service Advisor','<span class="tag f">Retest forward</span>'],
+   ['Jessenia Luna','Service Advisor','<span class="tag f">Retest forward</span>'],
+   ['Alberto Vasquez','Service Advisor','<span class="tag f">Retest forward</span>'],
+   ['Steven Newton','Service Advisor','<span class="tag f">Retest forward</span>'],
+   ['Gabriel Anderson','Service Advisor','To be added']],
+  foot:'Four departed staff were removed from the roster on Nov 17.'},
+ mbindy:{asof:'Roster sheet (Users and Access tab)',
+  tree:[{t:'<b>Service menu</b>'+P('(463) 293-9520, not published'),c:[
+    {t:'Press 1 · appointment',c:['Service BDC'+P('(463) 273-1507'),N('Numa')+' books directly'+P('fwd (317) 597-2112')+' <span class="tag f">Forward test failed</span>']},
+    {t:'Press 2 · advisors',c:['Advisors ring · 5 rings',N('Numa')+P('fwd (463) 289-1954')+' <span class="tag f">Forward test failed</span>']},
+    {t:'After hours',c:[N('Numa')+' answers at the top of the call']}]},
+   {t:'<b>Customer asks for a person</b>',c:['Service BDC · 30s'+P('(463) 273-1507'),V('Voicemail')]},
+   {t:'<b>Escalation group</b>',c:['Alissa Leap, Andrea Stout, Chris Cary, Debbie Rowbotham, Emma Hass, ext 133']},
+   {t:'<b>Routing and alerts</b>',c:['RO or phone match → assigned advisor','BDC sees and can reassign every inbox','Heat cases → Mitch Sherwood and Emma Hass']}],
+  roster:[
+   ['Chris Samuels','Service Director','<span class="tag f">Add as user and heat-case recipient</span>'],
+   ['Mitch Sherwood','Market Director, Indiana','Listed as GM and heat-case recipient on the sheet'],
+   ['Emma Hass','Service Manager / Advisor','Heat-case recipient'],
+   ['Justin Gillespie','Service Manager','Not on the roster sheet'],
+   ['Dave Zeis','Service Advisor',''],['Chris Cary','Service Advisor','Escalation group'],['Jack Harrell','Service Advisor',''],
+   ['Niaja Coleman','Service Advisor',''],['Scott Heathcoate','Service Advisor',''],['Jean Paul Cruz-Colon','Service Advisor',''],['Kolton Nowlin','Service Advisor',''],
+   ['Alissa Leap','BDC','Escalation group · sheet also lists “Cean Leap” on the same email'],
+   ['Debbie Rowbotham','BDC','Escalation group'],
+   ['Josh Starkey','BDC','Email typo on the sheet'],
+   ['Andrea Stout','BDC','Escalation group · not on the roster sheet']],
+  foot:'Inbox access is blank for every user on the sheet.'},
+ lafayette:{asof:'Roster sheet (Users and Access and Main Lines tabs); menu order live since Dec 7',
+  tree:[{t:'<b>Service menu</b>',c:[
+    {t:'1 Quick Lane · 2 Main Shop · 3 Heavy Truck',c:[
+      {t:'Press 1 · schedule',c:[N('Numa')+' answers and books']},
+      {t:'Press 2 · advisor team · ~20s',c:[N('Numa')]}]}]},
+   {t:'<b>Customer asks for a person</b>',c:['Ring-back group, 10 advisors · 30s'+P('(463) 213-0698 ext 120599'),'Ford Reception'+P('(765) 448-7002')+' (never routed back to Numa)']},
+   {t:'<b>Assignment</b>',c:['Open RO → that RO’s advisor','Main shop round robin → Kenzie Spencer, Kaitlin Burton','Quick Lane round robin → Leslie Small, Lukas Aviles','Truck work → Andy Beuoy (Ford Service inbox)']},
+   {t:'<b>Escalation list</b>',c:['Korey Arnold, Phil Coverdale, Mercedes Davis, Brandon Freeman, Jason Foltz']}],
+  roster:[
+   ['Gary Craft','General Manager','All inboxes · do not forward'],
+   ['Korey Arnold','Service Manager, main shop','All inboxes'],
+   ['Phil Coverdale','Service Manager, Quick Lane / truck','All inboxes · day-to-day contact'],
+   ['Brandon Freeman','Lane Manager, main shop','All inboxes'],
+   ['Jason Foltz','Lane Manager, Quick Lane','All inboxes'],
+   ['Kaitlin Burton','Service Advisor','Assigned · direct line area code reads (756), likely (765)'],
+   ['Kenzie Spencer','Service Advisor','Assigned'],['Leslie Small','Service Advisor','Assigned'],['Lukas Aviles','Service Advisor','Assigned'],
+   ['Andy (James) Beuoy','Service Advisor, truck','Assigned + Ford Service inbox'],
+   ['Kaleb Phipps','BDC','Assigned · remote experience coordinator'],
+   ['Mercedes Davis','BDC','All inboxes · survey follow-ups']],
+  foot:'IT: Chris Fair, Bitstream, (404) 480-4665.'}
+};
+const tree=a=>`<ul>${a.map(x=>typeof x==='string'?`<li>${x}</li>`:`<li>${x.t}${x.c?tree(x.c):''}</li>`).join('')}</ul>`;
+function setupBlock(u){return `<div class="setup"><h2>Phone tree and roster</h2><p class="note">Source: ${u.asof}, as of Dec 14, 2026.</p>
+  <div class="cols2"><div><h3>Phone tree</h3><div class="tree">${tree(u.tree)}</div></div>
+  <div><h3>Roster</h3><div class="scroll"><table class="rost stack"><thead><tr><th>Name</th><th>Role</th><th>Notes</th></tr></thead><tbody>${u.roster.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="note">${u.foot}</p></div></div></div>`;}
+const PEND=[
+ {name:'Five Star Hyundai Albany + Albany CDJR',city:'Albany, GA',status:'Onboarding together · target launch Jan 12 (possibly Jan 5–6)',
+  tree:[{t:'<b>Today</b>',c:[{t:'Service line',c:['All advisors + BDC ring together']},'Chrysler, Hyundai and body-shop calls share one area, so callers often reach the wrong team']},
+   {t:'<b>Planned</b>',c:[{t:'Press 1 · appointment',c:[N('Numa')]},{t:'Press 2 · service staff group',c:[N('Numa')+' if unanswered']}]},
+   {t:'<b>To define before launch</b>',c:['Human-escalation number (must ring live people, not an IVR)','Ring count before Numa','Inboxes per store and assignment rules']},
+   {t:'<b>Messaging</b>',c:['Reynolds automated texts turned off except MPI','Numa handles all other automated messaging']}],
+  roster:[['Justin Valis','Service Director, CDJR','Setup contact · sending roster'],['Brandon Hardison','General Manager, CDJR','Setup contact · sending roster'],['Chris Chatman','Service Manager, Hyundai',''],['Steven Shea','Hyundai','To be added'],['Lauren Avery','Billing contact, CDJR','']],
+  foot:'Both roster sheets are blank. Names, emails and direct 10-digit desk lines for each store are due from Justin and Brandon. IT: Bitstream, support@help.bitstreamllc.com.'},
+ {name:'Milledgeville CDJR FIAT',city:'Milledgeville, GA',status:'Launch pending',
+  tree:[{t:'<b>Not yet configured</b>',c:['No phone-tree placement documented','Agreed on Sep 18: Numa and Bitstream set up forwarding, caller ID and a phone test','One Service inbox; texting centralized in Numa']}],
+  roster:[['Robert Bollinger','Service Manager','Store contact'],['Brad Duren','Service Director',''],['Courtney Wesson','Billing','']],
+  foot:'The roster sheet is blank. Reynolds integration approval is pending.'}];
+document.getElementById('pending').innerHTML=`<h2>Stores still to launch</h2><p class="lede">Phone trees and rosters for stores that aren’t live yet. They have no performance data, so they aren’t in the ROI totals.</p>`+
+ PEND.map(p=>`<div class="pend"><h2>${p.name}</h2><p class="note">${p.city} · ${p.status}</p><div class="cols2"><div><h3>Phone tree</h3><div class="tree">${tree(p.tree)}</div></div><div><h3>Known contacts</h3><div class="scroll"><table class="rost stack"><thead><tr><th>Name</th><th>Role</th><th>Notes</th></tr></thead><tbody>${p.roster.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="note">${p.foot}</p></div></div></div>`).join('');
+
 function store(id){
   const s=S[id],T=s.T,el=document.getElementById(id);
   const hr=s.heat.map((h,i)=>s.eng[i]?100*h/s.eng[i]:null);
@@ -289,7 +394,8 @@ function store(id){
     <tbody>${s.m.map((m,i)=>`<tr><td>${m}${m==='Dec'?' (to 14th)':''}</td><td>${fmt(s.numa[i])}</td><td>${fmt(s.won[i])}</td><td>${fmt(s.comp[i])}</td><td>${fmt(s.lost[i])}</td><td>${fmt(s.unq[i])}</td><td>${fmt(s.all[i])}</td><td>${pct(s.won[i],s.all[i])}</td><td>${s.frt[i].toFixed(1)}</td><td>${fmt(s.eng[i])}</td><td>${s.heat[i]}</td><td>${s.ret[i]}</td><td>${fmt(s.rep[i])}</td><td>${fmt(s.gold[i])}</td></tr>`).join('')}
     <tr class="tot"><td>Since launch</td><td>${fmt(T.numa)}</td><td>${fmt(T.won)}</td><td>${fmt(T.comp)}</td><td>${fmt(T.lost)}</td><td>${fmt(T.unq)}</td><td>${fmt(T.all)}</td><td>${pct(T.won,T.all)}</td><td>${T.frt.toFixed(1)}</td><td>${fmt(T.eng)}</td><td>${T.heat}</td><td>${T.ret}</td><td>${fmt(T.rep)}</td><td>${fmt(T.gold)}</td></tr></tbody>
   </table></div>
-  <p class="note">The "Since launch" row counts each customer once, so engaged customers don't add up across months. Heat cases are counted in the month of their first escalation, and repeat customers in the month of their return visit.</p>`;
+  <p class="note">The "Since launch" row counts each customer once, so engaged customers don't add up across months. Heat cases are counted in the month of their first escalation, and repeat customers in the month of their return visit.</p>
+  ${setupBlock(SU[id])}`;
 }
 ['gwinnett','mbindy','lafayette'].forEach(store);
 
@@ -319,7 +425,7 @@ bars('cmp3',ids.map(id=>[short[id],S[id].T.heat/S[id].T.eng*100]),v=>v.toFixed(1
 bars('cmp4',ids.map(id=>[short[id],S[id].T.heat?S[id].T.ret/S[id].T.heat*100:0,S[id].T.ret+' of '+S[id].T.heat]),v=>v);
 
 const tabs=[...document.querySelectorAll('.tab')],secs=[...document.querySelectorAll('.sec')];
-const show=id=>{if(!S[id]&&id!=='group')id='group';tabs.forEach(t=>t.classList.toggle('on',t.dataset.t===id));secs.forEach(x=>x.classList.toggle('on',x.id===id))};
+const show=id=>{if(!S[id]&&!['group','pending'].includes(id))id='group';tabs.forEach(t=>t.classList.toggle('on',t.dataset.t===id));secs.forEach(x=>x.classList.toggle('on',x.id===id))};
 tabs.forEach(t=>t.addEventListener('click',()=>{history.replaceState(null,'',t.dataset.t==='group'?location.pathname:'#'+t.dataset.t);show(t.dataset.t)}));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1)||'group');
