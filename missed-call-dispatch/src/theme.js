@@ -1,0 +1,12 @@
+export const BG = "#14131b";
+export const PANEL = "#1c1b27";
+export const PANEL_BORDER = "#2f2e3d";
+export const TEXT = "#f3f1ea";
+export const MUTED = "#8b899d";
+export const RESOLVED = "#5c5a6e";
+export const INWINDOW = "#4fd1c5"; // still inside the 1-hour golden window
+export const PASTWINDOW = "#ffb238"; // 1-4 hours since last unanswered call
+export const OVERDUE = "#ff5a3c"; // 4+ hours since last unanswered call
+export const PREVENT = "#38bdf8"; // proactive / peak-hours panel accent
+export const INK = "#14131b"; // text on colored buttons/pills
+export const FONT = "Arial, Helvetica, sans-serif";
