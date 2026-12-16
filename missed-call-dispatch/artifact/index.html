@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden hour callbacks</title>
+<meta name="claude:search" content="A live callback queue for car dealership service and sales phones. Type a store name and the page pulls callers who hung up more than once, sorted by whether they are still inside the one-hour golden window, with peak second-call hours and a plain-text brief to copy. Dark dispatch board with teal, amber and red status pills; similar to a missed-call or callback dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f1,#14131b);--panel:light-dark(#ffffff,#1c1b27);--line:light-dark(#e2e0d8,#2f2e3d);
+--ink:light-dark(#17161f,#f3f1ea);--muted:light-dark(#615f72,#8b899d);--faint:light-dark(#9a98a8,#5c5a6e);
+--in:light-dark(#0f9488,#4fd1c5);--past:light-dark(#c27803,#ffb238);--over:light-dark(#e0401f,#ff5a3c);--prev:light-dark(#0b84c6,#38bdf8);
+--onc:#14131b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--prev);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{background:var(--over);color:var(--onc);padding:28px 0 24px}
+header h1{font:800 clamp(34px,6vw,52px)/1.05 "Sofia Sans Condensed",Arial,sans-serif;margin:0 0 6px}
+header p{margin:0 0 18px;max-width:640px;font-size:16px}
+form{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+#store{flex:1 1 280px;min-height:48px;padding:0 14px;border-radius:10px;border:0;background:#fff;color:#14131b;font-size:17px}
+#days{min-height:48px;padding:0 12px;border-radius:10px;border:0;background:#fff;color:#14131b;font-size:16px}
+#go{min-height:48px;padding:0 22px;border-radius:10px;border:0;background:#14131b;color:#fff;font-weight:700}
+#go:disabled{opacity:.6;cursor:default}
+.recent{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:14px;align-items:center}
+.recent button{border:1px solid #14131b55;background:transparent;color:var(--onc);border-radius:20px;padding:6px 12px;min-height:36px}
+main{padding:28px 20px 48px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.label{font-size:13px;font-weight:700;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.muted{color:var(--muted)}
+.status{display:flex;gap:14px;align-items:flex-start}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--over);animation:sp 1s linear infinite;flex:none;margin-top:2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.steps{font-size:13px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.err{border-color:var(--over);color:var(--over)}
+.err b{color:var(--ink)}
+.storehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.storehead h2{font:800 clamp(28px,4.5vw,40px)/1.05 "Sofia Sans Condensed",Arial,sans-serif;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:800 34px/1 "Sofia Sans Condensed",Arial,sans-serif}
+.kpi span{font-size:13px;color:var(--muted)}
+.golden{border-color:var(--in)}
+.grow{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg);border-radius:8px;margin-top:8px;flex-wrap:wrap}
+.grow .num{font-weight:700;min-width:140px}
+.grow .nm{flex:1;color:var(--muted);font-size:15px}
+.left{color:var(--in);font-weight:700;font-size:14px}
+.call{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;color:var(--onc);border:0}
+.hist{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:8px}
+.hist div{flex:1;background:color-mix(in srgb,var(--prev) 35%,transparent);border-radius:2px 2px 0 0;min-height:2px}
+.hist div.pk{background:var(--prev)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+.focuslead{font-size:17px;font-weight:600;margin:0 0 6px}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;width:max-content;max-width:100%;margin:22px 0 14px}
+.tabs button{border:0;background:transparent;border-radius:7px;padding:0 16px;min-height:40px;font-weight:700;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--over);color:var(--onc)}
+.pill{font-size:13px;font-weight:700;color:var(--onc);padding:3px 10px;border-radius:20px;white-space:nowrap}
+.card{background:var(--panel);border-radius:14px;padding:26px 24px;border:1px solid var(--line)}
+.card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;font-size:14px;color:var(--muted)}
+.card h3{font:800 34px/1.05 "Sofia Sans Condensed",Arial,sans-serif;margin:0 0 4px}
+.card .ph{font-size:22px;font-weight:700;margin-bottom:12px}
+.card .acts{display:flex;gap:10px;margin-top:18px}
+.card .acts .call{flex:1;justify-content:center;min-height:52px;font-size:16px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:0 18px;min-height:52px;font-weight:700}
+.nav{display:flex;justify-content:space-between;margin-top:12px}
+.nav button{background:transparent;border:0;color:var(--muted);min-height:44px;font-weight:600}
+.nav button:disabled{color:var(--faint);cursor:default}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;flex-wrap:wrap}
+.row .who{flex:1 1 240px}
+.row .who b{font-size:16px;margin-right:8px}
+.row .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.row .side{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chk{width:44px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:transparent;font-weight:700}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 "Instrument Sans",Arial,sans-serif;margin:0}
+.copy{border:0;background:var(--over);color:var(--onc);border-radius:8px;min-height:44px;padding:0 18px;font-weight:700;margin-bottom:12px}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.big{font:800 30px/1 "Sofia Sans Condensed",Arial,sans-serif}
+.fr{display:flex;gap:6px;align-items:flex-end;height:40px}
+.fr div{flex:1;background:color-mix(in srgb,var(--over) 55%,transparent);border-radius:2px 2px 0 0}
+.fr div:last-child{background:var(--over)}
+.note{font-size:13px;color:var(--muted)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Golden hour callbacks</h1>
+  <p>Search any store. The page asks the COPS agent for callers who hung up more than once, then puts the ones you can still catch inside the hour at the top.</p>
+  <form id="f">
+   <label class="hide" for="store">Store name</label>
+   <input id="store" name="store" autocomplete="off" placeholder="Store name, e.g. Arrigo CDJR of West Palm" required>
+   <label class="hide" for="days">Lookback</label>
+   <select id="days" name="days">
+    <option value="1">Last 24 hours</option>
+    <option value="3">Last 3 days</option>
+    <option value="7" selected>Last 7 days</option>
+   </select>
+   <button id="go" type="submit">Pull live list</button>
+  </form>
+  <div class="recent" id="recent"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div id="status" class="panel hide"></div>
+ <div id="board"></div>
+</main>
+
+<script>
+{
+const SERVER = "COPS - SE/PA Agent";
+const GOLDEN = 60, OVERDUE_AFTER = 240, MAX_WAIT_MS = 20 * 60 * 1000;
+const LS_CACHE = "ghc:boards:v1", LS_RECENT = "ghc:recent:v1", LS_PENDING = "ghc:pending:v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const keyOf = s => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+let state = { store: "", view: "focus", focus: 0 };
+let boards = load(LS_CACHE, {});   // key -> {store, account, tz, days, syncedAt, data, resolved}
+let running = null;
+
+/* ---------- time + formatting ---------- */
+const mins = iso => { if (!iso) return null; const t = Date.parse(iso); return isNaN(t) ? null : (Date.now() - t) / 60000; };
+const winState = iso => { const m = mins(iso); return m === null ? "unknown" : m <= GOLDEN ? "in" : m <= OVERDUE_AFTER ? "past" : "over"; };
+const COLOR = { in: "var(--in)", past: "var(--past)", over: "var(--over)", unknown: "var(--muted)" };
+const LABEL = { in: "In the golden window", past: "Window passed", over: "Long overdue", unknown: "Timing unknown" };
+const RANK = { in: 0, past: 1, over: 2, unknown: 3 };
+const dur = m => m < 60 ? Math.round(m) + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d";
+const ago = iso => { const m = mins(iso); if (m === null) return "unknown"; return m < 1 ? "just now" : dur(m) + " ago"; };
+const leftMin = iso => { const m = mins(iso); return m === null ? null : Math.max(0, Math.round(GOLDEN - m)); };
+const phone = n => { if (!n) return "Unknown number"; let d = String(n).replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : String(n); };
+const hr = h => (h % 12 || 12) + (h < 12 ? "a" : "p");
+const noConnect = c => c.avgSec != null && c.avgSec < 8;
+
+function windows(hist) {
+  const max = Math.max(...hist); if (max <= 0) return { ranges: [], peak: null };
+  const r = []; let s = null;
+  for (let h = 0; h < 24; h++) { const up = hist[h] >= max * .5; if (up && s === null) s = h; if (!up && s !== null) { r.push([s, h]); s = null; } }
+  if (s !== null) r.push([s, 24]);
+  const p = hist.indexOf(max);
+  return { ranges: r.map(x => hr(x[0]) + "–" + hr(x[1] % 24)), peak: hr(p) + "–" + hr((p + 1) % 24) };
+}
+
+function queueOf(b) {
+  return b.data.consumers.filter(c => !b.resolved[c.number]).sort((a, z) => {
+    const d = RANK[winState(a.last)] - RANK[winState(z.last)]; if (d) return d;
+    const ea = mins(a.last), ez = mins(z.last);
+    if (ea === null && ez === null) return 0; if (ea === null) return 1; if (ez === null) return -1;
+    return ez - ea;
+  });
+}
+
+/* ---------- COPS calls ---------- */
+function prompt(store, days) {
+  return `For the Numa account matching "${store}" (resolve the closest account name; if several match, pick the best single rooftop and say which in account_name), `
+  + `over the last ${days} day(s), find callers who hung up on Numa more than once without resolution (call_outcome = HANGUP, excluding BOT_HANDLED/PATCH as resolved, excluding USER_REPORTED_SPAM). `
+  + `Join phonecall.participant_id to participant.address for the E.164 number, best available name from participant or crm_contact/DMS, name_confidence high/low/unknown. `
+  + `Exclude institutional/corporate/OEM/vendor/toll-free numbers and report how many were excluded. `
+  + `For each caller with 2+ calls, take their SECOND call chronologically, convert to the store's local time, and build a 24-bucket local hour-of-day histogram of second calls. `
+  + `Compute the median gap in minutes between a caller's first and second call, and the percent of second calls within 60 minutes of the first. `
+  + `first/last are the caller's first and most recent call times as ISO-8601 UTC with Z. `
+  + `Respond with JSON only, no markdown, no commentary: {"account_name":"","timezone":"","institutional_excluded":0,"median_gap_minutes":0,"within_hour_pct":0,"hour_histogram":[24 integers],"consumers":[{"number":"+15551234567","name":"","calls":2,"first":"2026-01-01T00:00:00Z","last":"2026-01-01T00:00:00Z","avg_sec":30.0,"name_confidence":"high"}]}. `
+  + `If no account matches, respond {"error":"no account matched","candidates":["..."]}.`;
+}
+
+// COPS answers {"result":"<json string>"}; unwrap however many layers there are.
+function unwrap(p) {
+  for (let i = 0; i < 4; i++) {
+    if (typeof p === "string") { try { p = JSON.parse(p); continue; } catch { return p; } }
+    if (p && typeof p === "object" && "result" in p && Object.keys(p).length <= 2 && !("job_id" in p)) { p = p.result; continue; }
+    return p;
+  }
+  return p;
+}
+function jsonIn(text) {
+  if (text && typeof text === "object") return text;
+  const t = String(text ?? "").replace(/```json|```/g, "").trim();
+  try { return JSON.parse(t); } catch {}
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch {} }
+  return null;
+}
+function answerOf(job) {
+  for (const k of ["result", "response", "answer", "output", "final_response"]) {
+    const v = job[k]; if (v == null) continue;
+    const j = jsonIn(typeof v === "string" ? v : JSON.stringify(v));
+    if (j && (Array.isArray(j.consumers) || j.error)) return j;
+  }
+  return findDeep(job);
+}
+function findDeep(o) {
+  if (typeof o === "string") { const j = jsonIn(o); return j && Array.isArray(j.consumers) ? j : null; }
+  if (!o || typeof o !== "object") return null;
+  if (Array.isArray(o.consumers)) return o;
+  for (const v of Object.values(o)) { const r = findDeep(v); if (r) return r; }
+  return null;
+}
+function normalize(p) {
+  const hist = Array.isArray(p.hour_histogram) && p.hour_histogram.length === 24 ? p.hour_histogram.map(n => +n || 0) : Array(24).fill(0);
+  return {
+    account: String(p.account_name || ""), tz: String(p.timezone || ""),
+    excluded: +p.institutional_excluded || 0,
+    medianGap: typeof p.median_gap_minutes === "number" ? p.median_gap_minutes : null,
+    withinHour: typeof p.within_hour_pct === "number" ? p.within_hour_pct : null,
+    hist,
+    consumers: (p.consumers || []).filter(c => c && c.number).map(c => ({
+      number: String(c.number), name: String(c.name || ""), calls: +c.calls || 0,
+      first: c.first || null, last: c.last || null,
+      avgSec: typeof c.avg_sec === "number" ? c.avg_sec : null, conf: String(c.name_confidence || "unknown")
+    }))
+  };
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let mcpP = null;
+const mcp = () => (mcpP ||= (window.claude?.use ? window.claude.use("mcp") : Promise.resolve(null)));
+
+function errText(e) {
+  const c = e?.code;
+  if (c === "server_not_connected" || c === "selection_required") return `<b>${esc(SERVER)}</b> isn't connected for you. Add or connect it in claude.ai Settings → Connectors, then try again.`;
+  if (c === "needs_reauth") return `Your <b>${esc(SERVER)}</b> sign-in lapsed. Reconnect it in claude.ai Settings → Connectors.`;
+  if (c === "not_in_manifest" || c === "approval_required" || c === "consent_required") return `This page needs your OK to use <b>${esc(SERVER)}</b>. Press Pull live list again and choose Allow.`;
+  if (c === "blocked_by_policy") return `The COPS tools aren't available to this page for you.`;
+  if (c === "server_unavailable") return `COPS didn't answer in time. Try again in a minute.`;
+  if (c === "held_export") return esc(e.message || "Connectors can't run on this page for you.");
+  if (c === "tool_error") return `COPS reported an error: ${esc(e.message || "unknown")}`;
+  return esc(e?.message || String(e));
+}
+
+function showStatus(html, kind) {
+  const s = $("status"); s.className = "panel" + (kind === "err" ? " err" : ""); s.innerHTML = html;
+}
+
+async function pull(store, days, resumeJob) {
+  if (running) return;
+  const m = await mcp();
+  if (!m) { showStatus(`Live pulls need the <b>${esc(SERVER)}</b> connector, which this view can't reach. Open the page on claude.ai while signed in.`, "err"); return; }
+  running = { store, days, started: resumeJob?.started || Date.now() };
+  render();
+  $("go").disabled = true; $("go").textContent = "Pulling…";
+  const tick = setInterval(() => paintProgress(), 1000);
+  let lastProgress = "Asking the COPS agent…";
+  function paintProgress() {
+    const s = Math.round((Date.now() - running.started) / 1000);
+    showStatus(`<div class="status"><div class="spin" aria-hidden="true"></div><div><b>Pulling ${esc(store)}</b> <span class="muted">· ${Math.floor(s/60)}m ${String(s%60).padStart(2,"0")}s · usually 2–6 minutes</span>
+      <div class="steps">${esc(lastProgress)}</div></div></div>`);
+  }
+  paintProgress();
+  try {
+    let jobId = resumeJob?.jobId;
+    if (!jobId) {
+      const r = await m.callTool(SERVER, "ask_agent", { message: prompt(store, days), async_mode: true }, { cache: false });
+      const j = unwrap(r.payload ?? r.content?.[0]?.text);
+      jobId = j?.job_id;
+      if (!jobId) { const direct = answerOf(typeof j === "object" ? j : { result: j }); if (direct) return finish(store, days, direct); throw new Error("COPS didn't return a job id."); }
+      save(LS_PENDING, { store, days, jobId, started: running.started });
+    }
+    let quiet = 0;
+    while (Date.now() - running.started < MAX_WAIT_MS) {
+      let r;
+      try { r = await m.callTool(SERVER, "get_async_result", { job_id: jobId, wait_seconds: 25 }, { cache: false }); quiet = 0; }
+      catch (e) { if (e?.retryable && quiet++ < 3) { await sleep((e.retryAfterMs || 4000) + Math.random() * 2000); continue; } throw e; }
+      const job = unwrap(r.payload ?? r.content?.[0]?.text) || {};
+      const st = String(job.status || "").toLowerCase();
+      if (job.progress) lastProgress = String(job.progress).trim().split("\n").filter(l => /^Step \d+/.test(l)).pop()?.slice(0, 160) || lastProgress;
+      if (/fail|error|cancel/.test(st)) throw new Error("The COPS job failed" + (job.error ? ": " + job.error : "."));
+      if (/complete|done|success|finish/.test(st) || (!st && (job.result || job.response))) {
+        const ans = answerOf(job);
+        if (!ans) throw Object.assign(new Error("COPS finished but its answer wasn't the expected JSON."), { raw: job });
+        return finish(store, days, ans);
+      }
+      await sleep(Math.min(5000, (job.next_poll_in_seconds || 5) * 1000));
+    }
+    throw new Error("Still running after 20 minutes. Try a shorter lookback.");
+  } catch (e) {
+    const raw = e?.raw ? `<details><summary>What COPS sent back</summary><pre>${esc(JSON.stringify(e.raw, null, 2).slice(0, 4000))}</pre></details>` : "";
+    showStatus(`<b>Couldn't pull ${esc(store)}.</b> ${errText(e)} ${boards[keyOf(store)] ? "The last pull for this store is still shown below." : ""}${raw}`, "err");
+  } finally {
+    clearInterval(tick);
+    try { localStorage.removeItem(LS_PENDING); } catch {}
+    running = null; $("go").disabled = false; $("go").textContent = "Pull live list";
+  }
+}
+
+function finish(store, days, ans) {
+  if (ans.error && !ans.consumers) {
+    const cands = Array.isArray(ans.candidates) ? ans.candidates.slice(0, 8) : [];
+    showStatus(`<b>No store matched “${esc(store)}”.</b> ${cands.length ? "Did you mean:" : "Try the full rooftop name."}
+      <div class="recent">${cands.map(c => `<button type="button" data-store="${esc(c)}" style="border-color:var(--line);color:var(--ink)">${esc(c)}</button>`).join("")}</div>`, "err");
+    return;
+  }
+  const k = keyOf(store);
+  const prev = boards[k];
+  boards[k] = { store, days, syncedAt: new Date().toISOString(), data: normalize(ans), resolved: prev?.resolved || {} };
+  save(LS_CACHE, boards);
+  const rec = [store, ...load(LS_RECENT, []).filter(s => keyOf(s) !== k)].slice(0, 6);
+  save(LS_RECENT, rec);
+  state.store = store; state.focus = 0;
+  $("status").className = "panel hide";
+  render();
+}
+
+/* ---------- rendering ---------- */
+function digest(b, q) {
+  const d = b.data, w = windows(d.hist), L = [];
+  const inW = q.filter(c => winState(c.last) === "in"), rest = q.filter(c => winState(c.last) !== "in");
+  L.push((d.account || b.store) + " — Callback brief", new Date().toLocaleString(), "", "1) CALL THESE NOW — still inside the golden window");
+  if (!inW.length) L.push("Nobody's inside the golden window right now.");
+  inW.forEach((c, i) => L.push(`${i + 1}. ${c.name || "Unknown name"} — ${phone(c.number)} (${leftMin(c.last)}m left)${noConnect(c) ? ' — may not have heard an agent, lead with "following up"' : ""}`));
+  L.push("", "2) BEST TIMES TO CALL BACK AT THIS STORE");
+  L.push(w.ranges.length ? `Focus phone coverage: ${w.ranges.join(" and ")}, especially around ${w.peak}.` : "Not enough data yet to recommend specific hours.");
+  L.push(`(Based on when second calls actually happen at this store, last ${b.days} day${b.days == 1 ? "" : "s"}.)`, "");
+  L.push("3) WHY THIS MATTERS", "Call back within the hour: about 1 in 30 callers ring again.", "Wait past the hour: about 1 in 7 do — four times worse.", "Without a fast callback, frustration climbs from 15% on the first call to 34% by the fifth.");
+  if (rest.length) {
+    L.push("", "Everyone else still waiting (window already passed):");
+    rest.forEach((c, i) => { const s = winState(c.last); L.push(`${i + 1}. ${c.name || "Unknown name"} — ${phone(c.number)} (${s === "past" ? "window's passed" : s === "over" ? "long overdue" : "timing unknown"}, called ${c.calls}x, last try ${ago(c.last)})`); });
+  }
+  return L.join("\n");
+}
+
+const pill = s => `<span class="pill" style="background:${COLOR[s]}">${LABEL[s]}</span>`;
+const callBtn = (c, s, txt = "Call") => `<a class="call" style="background:${COLOR[s]}" href="tel:${esc(c.number)}" aria-label="Call ${esc(phone(c.number))}">${txt}</a>`;
+
+function render() {
+  const board = $("board");
+  const b = boards[keyOf(state.store)];
+  renderRecent();
+  if (!b && running) { board.innerHTML = ""; return; }
+  if (!b) {
+    board.innerHTML = `<div class="empty">Type a store name above and press <b>Pull live list</b>.<br><span class="note">Each pull runs a live COPS query with your connector and takes a few minutes. Your last pull per store is kept in this browser.</span></div>`;
+    return;
+  }
+  const d = b.data, q = queueOf(b);
+  const inW = q.filter(c => winState(c.last) === "in"), over = q.filter(c => winState(c.last) === "over").length;
+  const w = windows(d.hist), max = Math.max(...d.hist), total = d.hist.reduce((a, z) => a + z, 0);
+  const fi = Math.min(state.focus, Math.max(0, q.length - 1)); state.focus = fi;
+
+  let body = "";
+  if (state.view === "share") {
+    body = `<button type="button" class="copy" id="copy">Copy for text / Slack</button><pre id="dig">${esc(digest(b, q))}</pre>`;
+  } else if (!q.length) {
+    body = `<div class="empty">Queue's clear. Everyone's been called back.</div>`;
+  } else if (state.view === "focus") {
+    const c = q[fi], s = winState(c.last), m = mins(c.last);
+    const lt = m === null ? "" : m < GOLDEN ? `${Math.round(GOLDEN - m)}m left to hit the golden window.` : `${dur(m - GOLDEN)} past the golden window.`;
+    body = `<div class="card" style="border-color:${COLOR[s]}">
+      <div class="top"><span>${fi + 1} of ${q.length} to call</span>${pill(s)}</div>
+      <h3>${esc(c.name || "Name unknown")}${c.conf === "low" ? ' <span class="note">(unconfirmed)</span>' : ""}</h3>
+      <div class="ph" style="color:${COLOR[s]}">${esc(phone(c.number))}</div>
+      <div class="muted">Called ${c.calls}x, last try ${ago(c.last)}. ${lt}${noConnect(c) ? " Short calls suggest they may not have heard an agent — lead with “following up,” not “sorry we missed you.”" : ""}</div>
+      <div class="acts">${callBtn(c, s, "Call now")}<button type="button" class="ghost" data-done="${esc(c.number)}">Done</button></div>
+      <div class="nav"><button type="button" id="back" ${fi === 0 ? "disabled" : ""}>← Back</button><button type="button" id="skip" ${fi >= q.length - 1 ? "disabled" : ""}>Skip for now →</button></div>
+    </div>`;
+  } else {
+    body = q.map(c => { const s = winState(c.last); return `<div class="row" style="border-color:color-mix(in srgb,${COLOR[s]} 45%,transparent)">
+      <div class="who"><b>${esc(phone(c.number))}</b><span class="muted">${esc(c.name || "Name unknown")}${c.conf === "low" ? " (unconfirmed)" : ""}</span>
+      <div class="meta">Called ${c.calls}x${c.avgSec != null ? " · avg " + Math.round(c.avgSec) + "s" : ""}${noConnect(c) ? " · may not have connected" : ""} · last try ${ago(c.last)}</div></div>
+      <div class="side">${pill(s)}${callBtn(c, s)}<button type="button" class="chk" data-done="${esc(c.number)}" aria-label="Mark ${esc(phone(c.number))} called back" title="Mark called back">✓</button></div></div>`; }).join("");
+  }
+  const resolvedN = Object.keys(b.resolved).length;
+
+  board.innerHTML = `
+  <div class="storehead">
+    <div><div class="note">Callback queue${d.tz ? " · " + esc(d.tz) : ""}</div><h2>${esc(d.account || b.store)}</h2></div>
+    <div class="note" style="text-align:right">Pulled ${ago(b.syncedAt)} · last ${b.days} day${b.days == 1 ? "" : "s"}<br>
+      <button type="button" id="again" class="ghost" style="min-height:40px;margin-top:6px">Refresh this store</button></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b style="color:var(--in)">${inW.length}</b><span>still inside the golden window</span></div>
+    <div class="kpi"><b>${q.length}</b><span>repeat callers to call back</span></div>
+    <div class="kpi"><b style="color:var(--over)">${over}</b><span>long overdue (4h+)</span></div>
+    <div class="kpi"><b>${d.medianGap != null ? Math.round(d.medianGap) + "m" : "–"}</b><span>median gap to the 2nd call</span></div>
+  </div>
+
+  <section class="panel golden">
+    <p class="label" style="color:var(--in)"><span class="dot" style="background:var(--in)"></span>Call these now: still inside the golden window</p>
+    ${inW.length ? inW.map(c => `<div class="grow"><span class="num">${esc(phone(c.number))}</span><span class="nm">${esc(c.name || "Name unknown")}</span><span class="left">${leftMin(c.last)}m left</span>${callBtn(c, "in")}</div>`).join("")
+      : `<div class="muted">Nobody's inside the golden window right now.${q.length ? " Work the list below, most recent first." : ""}</div>`}
+  </section>
+
+  <section class="panel">
+    <p class="label" style="color:var(--prev)">Best times to call back at this store</p>
+    ${w.ranges.length ? `<p class="focuslead">Focus phone coverage: ${esc(w.ranges.join(" and "))}, especially around ${esc(w.peak)}.</p>` : `<p class="focuslead">Not enough second calls yet to recommend hours.</p>`}
+    <p class="note" style="margin:0">When second calls happen here${d.tz ? " (" + esc(d.tz) + ")" : ""}: ${max} of ${total} fell in the peak hour.${d.withinHour != null ? ` ${Math.round(d.withinHour)}% of second calls land inside the first hour.` : ""}</p>
+    <div class="hist">${d.hist.map((n, h) => `<div class="${n === max && max > 0 ? "pk" : ""}" style="height:${max ? Math.max(3, n / max * 100) : 3}%" title="${hr(h)}: ${n} second calls"></div>`).join("")}</div>
+    <div class="axis"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+  </section>
+
+  <section class="panel">
+    <p class="label muted">What a fast callback is worth</p>
+    <div class="impact">
+      <div><div><span class="big" style="color:var(--in)">3.3%</span> <span class="note">ring again when called back within the hour</span></div>
+        <div><span class="big" style="color:var(--over)">14.2%</span> <span class="note">ring again if you wait past it: 4x more</span></div></div>
+      <div><div class="note" style="margin-bottom:6px">Frustration by unresolved call, 1st to 5th</div>
+        <div class="fr">${[15,21,30,31,34].map(v => `<div style="height:${v/34*100}%" title="${v}%"></div>`).join("")}</div>
+        <div class="axis"><span>15%</span><span>21%</span><span>30%</span><span>31%</span><span>34%</span></div></div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    ${[["focus","Focus"],["list","Full list"],["share","Share"]].map(([v, t]) => `<button type="button" role="tab" data-view="${v}" aria-selected="${state.view === v}">${t}</button>`).join("")}
+  </div>
+  ${body}
+  <p class="note" style="margin-top:16px">${d.excluded} institutional / OEM / vendor numbers excluded.${resolvedN ? ` ${resolvedN} marked called back · <button type="button" id="reset" style="background:none;border:0;color:var(--prev);padding:0;min-height:0">clear marks</button>` : ""} Phone links open your dialer where your device supports it.</p>`;
+}
+
+function renderRecent() {
+  const rec = load(LS_RECENT, []);
+  $("recent").innerHTML = rec.length ? `<span>Recent:</span>` + rec.map(s => `<button type="button" data-open="${esc(s)}">${esc(s)}</button>`).join("") : "";
+}
+
+/* ---------- events ---------- */
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const s = $("store").value.trim(); if (!s) return;
+  state.store = s; render(); pull(s, $("days").value);
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const b = boards[keyOf(state.store)];
+  if (t.dataset.open) { state.store = t.dataset.open; $("store").value = t.dataset.open; state.focus = 0; render(); return; }
+  if (t.dataset.store) { $("store").value = t.dataset.store; state.store = t.dataset.store; pull(t.dataset.store, $("days").value); return; }
+  if (t.dataset.view) { state.view = t.dataset.view; if (t.dataset.view === "focus") state.focus = 0; render(); return; }
+  if (t.id === "again" && b) { $("store").value = b.store; $("days").value = String(b.days); pull(b.store, b.days); return; }
+  if (!b) return;
+  if (t.dataset.done) { b.resolved[t.dataset.done] = true; save(LS_CACHE, boards); render(); return; }
+  if (t.id === "skip") { state.focus++; render(); return; }
+  if (t.id === "back") { state.focus = Math.max(0, state.focus - 1); render(); return; }
+  if (t.id === "reset") { b.resolved = {}; save(LS_CACHE, boards); render(); return; }
+  if (t.id === "copy") {
+    navigator.clipboard.writeText($("dig").textContent).then(() => { t.textContent = "Copied"; setTimeout(() => t.textContent = "Copy for text / Slack", 2000); },
+      () => { t.textContent = "Copy blocked: select the text below"; });
+  }
+});
+
+/* ---------- boot ---------- */
+const rec = load(LS_RECENT, []);
+const pending = load(LS_PENDING, null);
+function start(hot) {
+  state = { ...state, ...(hot || {}) };
+  if (!state.store) state.store = pending?.store || rec[0] || "";
+  $("store").value = state.store;
+  if (pending?.days) $("days").value = String(pending.days);
+  else if (boards[keyOf(state.store)]) $("days").value = String(boards[keyOf(state.store)].days);
+  render();
+  // A pull that was running when the page reloaded keeps going on COPS' side: pick it back up.
+  if (pending?.jobId && Date.now() - pending.started < MAX_WAIT_MS) pull(pending.store, pending.days, pending);
+}
+window.claude?.hot?.snapshot?.(() => ({ store: state.store, view: state.view, focus: state.focus }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+setInterval(() => { if (!running && state.view !== "share") render(); }, 30000);
+}
+</script>
+</body>
+</html>
