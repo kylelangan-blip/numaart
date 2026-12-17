@@ -1,0 +1,505 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.dy { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.dy h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.dy h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.dy h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.dy-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); }
+.dy-take { font-size: var(--cds-font-size-body); margin: 0; max-width: 72ch; line-height: 1.5; }
+.dy-take b { font-variant-numeric: tabular-nums; }
+.dy-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-md); }
+.dy-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.dy-kl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.dy-kv { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; }
+.dy-kv small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dy-ks { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; font-variant-numeric: tabular-nums; }
+.dy-ks b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dy-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
+.dy-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
+.dy-leg { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.dy-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.dy-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.dy-sw-line { display: inline-block; width: 16px; height: 0; border-top: 2px dashed var(--cds-chart-muted); }
+.dy-chart { position: relative; min-height: 220px; }
+.dy-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.dy-chart .domain, .dy-chart .tick line { stroke: var(--cds-chart-axis); }
+.dy-chart .grid line { stroke: var(--cds-chart-grid); }
+.dy-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.dy-tip div { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.dy-tip span { color: var(--cds-text-secondary); }
+.dy-tw { overflow-x: auto; }
+.dy-t { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.dy-t th, .dy-t td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.dy-t th:first-child, .dy-t td:first-child { text-align: left; }
+.dy-t thead th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); vertical-align: bottom; }
+.dy-t tfoot td { font-weight: var(--cds-font-weight-medium); border-top: 2px solid var(--color-border-line); }
+.dy-t .pe { color: var(--color-fg-muted); }
+.dy-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.dy details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dy details summary { cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
+.dy details li { margin: 4px 0; line-height: 1.5; }
+@media print { .dy-charts { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<div class="dy">
+  <header id="top">
+    <h1>Dyer Group (Florida) — Numa ROI since launch</h1>
+    <p class="dy-sub">Six service rooftops: Fort Pierce Chevrolet, Vero Beach Chevrolet, Lake Wales Chevrolet, Lake Wales Kia, Vero Beach Subaru, Vero Beach Mazda · May 1, 2026 (launch) to today · December is month-to-date · Sales inboxes are left out (no repair orders; 2 heat cases in total).</p>
+    <p class="dy-take">Since launch Dyer has booked <b class="dash-skeleton" data-draw="v" data-source="totals" data-field="numa_appts" data-row="0" data-fmt="int">—</b> appointments through Numa and answers customers in a median <b class="dash-skeleton" data-draw="v" data-source="totals" data-field="median_response_min" data-row="0" data-fmt="min">—</b>, against <b class="dash-skeleton" data-draw="v" data-source="totals" data-field="peer_median_response_min" data-row="0" data-fmt="min">—</b> at the typical comparable store. <b class="dash-skeleton" data-draw="v" data-source="totals" data-field="heat_return_share" data-row="0" data-fmt="pct1">—</b> of heat-case customers have since opened another RO (peers <b class="dash-skeleton" data-draw="v" data-source="totals" data-field="peer_heat_return_share" data-row="0" data-fmt="pct1">—</b>), and <b class="dash-skeleton" data-draw="v" data-source="totals" data-field="return_visits" data-row="0" data-fmt="int">—</b> ROs came from customers returning for another visit.</p>
+  </header>
+
+  <section id="totals" aria-label="Totals since launch">
+    <h2>Totals since launch</h2>
+    <p class="dy-note">Peers: <b data-draw="v" data-source="totals" data-field="peer_stores" data-row="0" data-fmt="int">—</b> service stores nationwide, each matched to a Dyer store within ±200 inbound calls a month and ±3 advisors (see the store table below), over the same dates.</p>
+    <div class="dy-kpis">
+      <div class="dy-card" id="kpi-heat-return" data-embeddable>
+        <p class="dy-kl">Heat-case customers who have since opened another RO</p>
+        <p class="dy-kv"><span class="dash-skeleton" data-draw="v" data-source="totals" data-field="heat_returned" data-row="0" data-fmt="int">—</span> <small>of <span data-draw="v" data-source="totals" data-field="heat_customers" data-row="0" data-fmt="int">—</span></small></p>
+        <p class="dy-ks"><b data-draw="v" data-source="totals" data-field="heat_return_share" data-row="0" data-fmt="pct1">—</b> came back · peers <b data-draw="v" data-source="totals" data-field="peer_heat_return_share" data-row="0" data-fmt="pct1">—</b></p>
+        <p class="dy-ks">Heat cases from May–Oct (time to return): <b data-draw="v" data-source="totals" data-field="matured_heat_return_share" data-row="0" data-fmt="pct1">—</b> · peers <b data-draw="v" data-source="totals" data-field="peer_matured_heat_return_share" data-row="0" data-fmt="pct1">—</b></p>
+      </div>
+      <div class="dy-card" id="kpi-repeat-delighted" data-embeddable>
+        <p class="dy-kl">Repeat customers with great LiveCSI or Customer Gold</p>
+        <p class="dy-kv"><span class="dash-skeleton" data-draw="v" data-source="totals" data-field="repeat_delighted" data-row="0" data-fmt="int">—</span> <small>of <span data-draw="v" data-source="totals" data-field="repeat_customers" data-row="0" data-fmt="int">—</span> repeat</small></p>
+        <p class="dy-ks"><b data-draw="v" data-source="totals" data-field="repeat_delighted_share" data-row="0" data-fmt="pct1">—</b> of repeat customers · peers <b data-draw="v" data-source="totals" data-field="peer_repeat_delighted_share" data-row="0" data-fmt="pct1">—</b></p>
+        <p class="dy-ks">Customer Gold cases: <b data-draw="v" data-source="totals" data-field="gold_cases" data-row="0" data-fmt="int">—</b></p>
+      </div>
+      <div class="dy-card" id="kpi-appts" data-embeddable>
+        <p class="dy-kl">Appointments booked by Numa</p>
+        <p class="dy-kv"><span class="dash-skeleton" data-draw="v" data-source="totals" data-field="numa_appts" data-row="0" data-fmt="int">—</span></p>
+        <p class="dy-ks"><b data-draw="v" data-source="totals" data-field="numa_appts_per_store" data-row="0" data-fmt="int">—</b> per store · peers <b data-draw="v" data-source="totals" data-field="peer_numa_appts_per_store" data-row="0" data-fmt="int">—</b> per store</p>
+      </div>
+      <div class="dy-card" id="kpi-response" data-embeddable>
+        <p class="dy-kl">Median first response to a customer text</p>
+        <p class="dy-kv"><span class="dash-skeleton" data-draw="v" data-source="totals" data-field="median_response_min" data-row="0" data-fmt="min">—</span></p>
+        <p class="dy-ks">Typical peer store <b data-draw="v" data-source="totals" data-field="peer_median_response_min" data-row="0" data-fmt="min">—</b> · across <b data-draw="v" data-source="totals" data-field="threads" data-row="0" data-fmt="int">—</b> answered threads</p>
+      </div>
+      <div class="dy-card" id="kpi-heat-rate" data-embeddable>
+        <p class="dy-kl">Customers who turned into a heat case</p>
+        <p class="dy-kv"><span class="dash-skeleton" data-draw="v" data-source="totals" data-field="heat_rate" data-row="0" data-fmt="pct2">—</span></p>
+        <p class="dy-ks"><b data-draw="v" data-source="totals" data-field="heat_customers" data-row="0" data-fmt="int">—</b> of <b data-draw="v" data-source="totals" data-field="customers" data-row="0" data-fmt="int">—</b> customers · peers <b data-draw="v" data-source="totals" data-field="peer_heat_rate" data-row="0" data-fmt="pct2">—</b></p>
+      </div>
+      <div class="dy-card" id="kpi-return-visits" data-embeddable>
+        <p class="dy-kl">Return visits to open another RO</p>
+        <p class="dy-kv"><span class="dash-skeleton" data-draw="v" data-source="totals" data-field="return_visits" data-row="0" data-fmt="int">—</span></p>
+        <p class="dy-ks"><b data-draw="v" data-source="totals" data-field="return_visit_share" data-row="0" data-fmt="pct1">—</b> of all RO visits · peers <b data-draw="v" data-source="totals" data-field="peer_return_visit_share" data-row="0" data-fmt="pct1">—</b></p>
+        <p class="dy-ks"><b data-draw="v" data-source="totals" data-field="repeat_customers" data-row="0" data-fmt="int">—</b> customers came back at least once</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="monthly" aria-label="Month over month">
+    <h2>Month over month</h2>
+    <p class="dy-note">Dyer in color; the dashed gray line is the matched peer stores over the same months. December is month-to-date.</p>
+    <div class="dy-charts">
+      <div class="dy-card" id="ch-heat" data-embeddable>
+        <h3>Heat-case customers, and how many came back for another RO</h3>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Came back</span><span><i class="dy-sw" data-c="1"></i>Not yet</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="heat" data-source="monthly"></div>
+      </div>
+      <div class="dy-card" id="ch-heat-rate" data-embeddable>
+        <h3>Share of customers who turned into a heat case</h3>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Dyer</span><span><i class="dy-sw-line"></i>Peers</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="heatrate" data-source="monthly"></div>
+      </div>
+      <div class="dy-card" id="ch-response" data-embeddable>
+        <h3>Median first response to a customer text (minutes)</h3>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Dyer</span><span><i class="dy-sw-line"></i>Typical peer store</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="rt" data-source="monthly"></div>
+      </div>
+      <div class="dy-card" id="ch-appts" data-embeddable>
+        <h3>Appointments booked by Numa</h3>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Dyer, all six stores</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="appts" data-source="monthly"></div>
+      </div>
+      <div class="dy-card" id="ch-appts-store" data-embeddable>
+        <h3>Numa-booked appointments per store</h3>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Dyer average store</span><span><i class="dy-sw-line"></i>Peer average store</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="apptsps" data-source="monthly"></div>
+      </div>
+      <div class="dy-card" id="ch-returns" data-embeddable>
+        <h3>Return visits to open another RO</h3>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Return visits</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="returns" data-source="monthly"></div>
+      </div>
+      <div class="dy-card" id="ch-return-share" data-embeddable>
+        <h3>Return visits as a share of all RO visits</h3>
+        <p class="dy-note">Rises for everyone as the since-launch window grows: a customer's first visit after May 1 never counts as a return.</p>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Dyer</span><span><i class="dy-sw-line"></i>Peers</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="returnshare" data-source="monthly"></div>
+      </div>
+      <div class="dy-card" id="ch-repeat" data-embeddable>
+        <h3>New repeat customers, by month of their second visit</h3>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Great LiveCSI or Customer Gold</span><span><i class="dy-sw" data-c="1"></i>Other</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="repeat" data-source="monthly"></div>
+      </div>
+      <div class="dy-card" id="ch-positive" data-embeddable>
+        <h3>Conversations scored positive by LiveCSI</h3>
+        <p class="dy-note">Fleet-wide LiveCSI stepped down about 3 points the week of Oct 5, 2026 (a scoring change), so compare with peers rather than with earlier months.</p>
+        <div class="dy-leg"><span><i class="dy-sw" data-c="0"></i>Dyer</span><span><i class="dy-sw-line"></i>Peers</span></div>
+        <div class="dy-chart dash-skeleton" data-draw="chart" data-chart="positive" data-source="monthly"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="month-table" aria-label="Monthly figures">
+    <h2>Monthly figures, Dyer group</h2>
+    <div class="dy-tw">
+      <table class="dy-t" data-source="monthly" data-row-key="mo">
+        <thead><tr>
+          <th data-field="mo">Month</th>
+          <th data-field="customers">Customers engaged</th>
+          <th data-field="heat_customers">Heat-case customers</th>
+          <th data-field="heat_rate">Heat rate</th>
+          <th data-field="heat_returned">Heat → new RO</th>
+          <th data-field="gold_cases">Customer Gold</th>
+          <th data-field="numa_appts">Numa-booked appts</th>
+          <th data-field="median_response_min">Median response (min)</th>
+          <th data-field="ros">ROs opened</th>
+          <th data-field="return_visits">Return visits</th>
+          <th data-field="new_repeat_customers">New repeat customers</th>
+          <th data-field="repeat_delighted">…with great LiveCSI / Gold</th>
+        </tr></thead>
+        <tbody data-draw="mtable"></tbody>
+        <tfoot><tr>
+          <td>Since launch</td>
+          <td data-source="totals" data-field="customers" data-row="0" data-draw="v" data-fmt="int">—</td>
+          <td data-source="totals" data-field="heat_customers" data-row="0" data-draw="v" data-fmt="int">—</td>
+          <td data-source="totals" data-field="heat_rate" data-row="0" data-draw="v" data-fmt="pct2">—</td>
+          <td data-source="totals" data-field="heat_returned" data-row="0" data-draw="v" data-fmt="int">—</td>
+          <td data-source="totals" data-field="gold_cases" data-row="0" data-draw="v" data-fmt="int">—</td>
+          <td data-source="totals" data-field="numa_appts" data-row="0" data-draw="v" data-fmt="int">—</td>
+          <td data-source="totals" data-field="median_response_min" data-row="0" data-draw="v" data-fmt="num">—</td>
+          <td data-source="totals" data-field="ros" data-row="0" data-draw="v" data-fmt="int">—</td>
+          <td data-source="totals" data-field="return_visits" data-row="0" data-draw="v" data-fmt="int">—</td>
+          <td data-source="totals" data-field="repeat_customers" data-row="0" data-draw="v" data-fmt="int">—</td>
+          <td data-source="totals" data-field="repeat_delighted" data-row="0" data-draw="v" data-fmt="int">—</td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <p class="dy-err" data-draw="err" data-source="monthly" hidden></p>
+  </section>
+
+  <section id="stores" aria-label="Store benchmark">
+    <h2>Each store against its own peers</h2>
+    <p class="dy-note">Peers for each store: active Numa service stores in other dealer groups, live since mid-May 2026, whose average inbound calls a month (May–Nov) are within ±200 of the Dyer store's and whose advisor count is within ±3. An advisor is anyone credited with at least 25 closed ROs in the last 90 days. Dyer figures first, peers in gray. Rates since launch.</p>
+    <div class="dy-tw">
+      <table class="dy-t" data-source="stores" data-row-key="place_id">
+        <thead><tr>
+          <th data-field="store">Store</th>
+          <th data-field="calls_pm">Calls / mo</th>
+          <th data-field="advisors">Advisors</th>
+          <th data-field="peers">Peer stores</th>
+          <th data-field="heat_rate">Heat rate</th>
+          <th data-field="peer_heat_rate" class="pe">peers</th>
+          <th data-field="heat_return_share">Heat → new RO</th>
+          <th data-field="peer_heat_return_share" class="pe">peers</th>
+          <th data-field="median_response_min">Median response (min)</th>
+          <th data-field="peer_median_response_min" class="pe">peers</th>
+          <th data-field="numa_appts">Numa appts</th>
+          <th data-field="peer_numa_appts_per_store" class="pe">peer avg</th>
+          <th data-field="return_visit_share">Return-visit share</th>
+          <th data-field="peer_return_visit_share" class="pe">peers</th>
+          <th data-field="repeat_delighted_share">Repeat w/ great CSI</th>
+          <th data-field="peer_repeat_delighted_share" class="pe">peers</th>
+        </tr></thead>
+        <tbody data-draw="stable"></tbody>
+      </table>
+    </div>
+    <p class="dy-err" data-draw="err" data-source="stores" hidden></p>
+  </section>
+
+  <details id="definitions">
+    <summary>How each number is defined</summary>
+    <ul>
+      <li><b>Customer</b>: one customer conversation at one rooftop. <b>Customers engaged</b> counts those with at least one engagement (a conversation episode) that started in the period.</li>
+      <li><b>Heat case</b>: an engagement Numa flagged as a heat case (an upset customer). <b>Heat rate</b> is heat-case customers over customers engaged. A customer is counted once, in the month of their first heat case.</li>
+      <li><b>Heat → new RO</b>: the heat-case customer has a repair order at the same rooftop opened after that heat-case engagement ended. Recent heat cases have had little time to come back, so the May–Oct figure is the fairer read.</li>
+      <li><b>Return visit</b>: an RO visit (a customer's ROs opened on one day) that is the customer's second or later visit since May 1, 2026. Voided ROs are left out. <b>Repeat customers</b> are those with two or more visits since launch, counted in the month of their second visit.</li>
+      <li><b>Great survey results / Customer Gold</b>: Dyer has no Numa review or feedback surveys sent, so this uses LiveCSI, Numa's AI-predicted CSAT on each engagement. A repeat customer counts if any engagement since launch scored in the Positive band (80–100) or was flagged Customer Gold.</li>
+      <li><b>Appointments booked by Numa</b>: appointments created by Numa (the appointment agent or message intent) whose state is Booked, by the month they were created. Numa also has 575 appointments in an Inferred state since launch, which are not counted.</li>
+      <li><b>Median first response</b>: for each customer text thread that staff answered, the minutes to the first staff reply; median across threads. The peer figure is the median of the peer stores' own medians.</li>
+      <li><b>Peer figures</b> pool all matched stores (rates are their combined numerators over combined denominators); "per store" figures divide by the number of peer stores.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  // Fill legend swatches with the dashboard's series colors.
+  document.querySelectorAll('.dy-sw[data-c]').forEach((el) => { el.style.background = dash.colors[+el.dataset.c] || dash.colors[0]; });
+
+  dash.loader('roi', { description: 'Reads the BigQuery result into rows.', fn: ({ answer, read }) => read.bigquery(answer) });
+  dash.loader('basis', { description: 'Reads the BigQuery result into rows.', fn: ({ answer, read }) => read.bigquery(answer) });
+
+  dash.calc('monthly', {
+    title: 'Dyer vs peers by month',
+    description: 'Dyer group totals per month, with pooled peer rates over the same months.',
+    inputs: ['roi'],
+    fn: (roi) => {
+      const n = (v) => (v == null || v === '' ? 0 : +v);
+      const pct = (a, b, dp) => (b > 0 ? Math.round((100 * a / b) * 10 ** dp) / 10 ** dp : null);
+      const dyerStores = new Set(roi.filter((r) => r.k !== 'DYER' && !String(r.k).startsWith('PEERS')).map((r) => r.k)).size;
+      const get = (k, mo) => roi.find((r) => r.k === k && r.mo === mo) || {};
+      const months = [...new Set(roi.filter((r) => r.k === 'DYER' && r.mo !== 'ALL').map((r) => r.mo))].sort();
+      return months.map((mo) => {
+        const d = get('DYER', mo), p = get('PEERS', mo);
+        const ps = n(p.stores);
+        return {
+          mo,
+          customers: n(d.eng_cust),
+          heat_customers: n(d.heat_cust),
+          heat_returned: n(d.heat_ret),
+          heat_not_returned: n(d.heat_cust) - n(d.heat_ret),
+          heat_rate: pct(n(d.heat_cust), n(d.eng_cust), 2),
+          peer_heat_rate: pct(n(p.heat_cust), n(p.eng_cust), 2),
+          gold_cases: n(d.gold_eng),
+          numa_appts: n(d.numa_appts),
+          numa_appts_per_store: dyerStores ? Math.round(10 * n(d.numa_appts) / dyerStores) / 10 : null,
+          peer_numa_appts_per_store: ps ? Math.round(10 * n(p.numa_appts) / ps) / 10 : null,
+          median_response_min: d.rt_med == null ? null : +d.rt_med,
+          peer_median_response_min: p.rt_med == null ? null : +p.rt_med,
+          ros: n(d.ros),
+          return_visits: n(d.ret_visits),
+          return_visit_share: pct(n(d.ret_visits), n(d.visits), 1),
+          peer_return_visit_share: pct(n(p.ret_visits), n(p.visits), 1),
+          new_repeat_customers: n(d.repeat_cust),
+          repeat_delighted: n(d.repeat_delight),
+          repeat_other: n(d.repeat_cust) - n(d.repeat_delight),
+          positive_csi_share: pct(n(d.pos_eng), n(d.csat_eng), 1),
+          peer_positive_csi_share: pct(n(p.pos_eng), n(p.csat_eng), 1),
+        };
+      });
+    },
+  });
+
+  dash.calc('totals', {
+    title: 'Dyer vs peers since launch',
+    description: 'Dyer group totals since May 1, 2026, with pooled peer rates over the same dates.',
+    inputs: ['roi'],
+    fn: (roi) => {
+      const n = (v) => (v == null || v === '' ? 0 : +v);
+      const pct = (a, b, dp) => (b > 0 ? Math.round((100 * a / b) * 10 ** dp) / 10 ** dp : null);
+      const dyerStores = new Set(roi.filter((r) => r.k !== 'DYER' && !String(r.k).startsWith('PEERS')).map((r) => r.k)).size;
+      const get = (k, mo) => roi.find((r) => r.k === k && r.mo === mo) || {};
+      const d = get('DYER', 'ALL'), p = get('PEERS', 'ALL');
+      const ps = n(p.stores);
+      const matured = (k) => roi.filter((r) => r.k === k && r.mo !== 'ALL' && r.mo <= '2026-10');
+      const sum = (rows, f) => rows.reduce((s, r) => s + n(r[f]), 0);
+      const dm = matured('DYER'), pm = matured('PEERS');
+      return [{
+        dyer_stores: dyerStores,
+        peer_stores: ps,
+        customers: n(d.eng_cust),
+        heat_customers: n(d.heat_cust),
+        heat_returned: n(d.heat_ret),
+        heat_rate: pct(n(d.heat_cust), n(d.eng_cust), 2),
+        peer_heat_rate: pct(n(p.heat_cust), n(p.eng_cust), 2),
+        heat_return_share: pct(n(d.heat_ret), n(d.heat_cust), 1),
+        peer_heat_return_share: pct(n(p.heat_ret), n(p.heat_cust), 1),
+        matured_heat_return_share: pct(sum(dm, 'heat_ret'), sum(dm, 'heat_cust'), 1),
+        peer_matured_heat_return_share: pct(sum(pm, 'heat_ret'), sum(pm, 'heat_cust'), 1),
+        gold_cases: n(d.gold_eng),
+        numa_appts: n(d.numa_appts),
+        numa_appts_per_store: dyerStores ? Math.round(n(d.numa_appts) / dyerStores) : null,
+        peer_numa_appts_per_store: ps ? Math.round(n(p.numa_appts) / ps) : null,
+        median_response_min: d.rt_med == null ? null : +d.rt_med,
+        peer_median_response_min: p.rt_med == null ? null : +p.rt_med,
+        threads: n(d.rt_n),
+        ros: n(d.ros),
+        visits: n(d.visits),
+        return_visits: n(d.ret_visits),
+        return_visit_share: pct(n(d.ret_visits), n(d.visits), 1),
+        peer_return_visit_share: pct(n(p.ret_visits), n(p.visits), 1),
+        repeat_customers: n(d.repeat_cust),
+        repeat_delighted: n(d.repeat_delight),
+        repeat_delighted_share: pct(n(d.repeat_delight), n(d.repeat_cust), 1),
+        peer_repeat_delighted_share: pct(n(p.repeat_delight), n(p.repeat_cust), 1),
+      }];
+    },
+  });
+
+  dash.calc('stores', {
+    title: 'Each Dyer store vs its matched peers',
+    description: 'Per-store rates since launch beside the same rates for that store\'s own matched peer set.',
+    inputs: ['roi', 'basis'],
+    fn: (roi, basis) => {
+      const n = (v) => (v == null || v === '' ? 0 : +v);
+      const pct = (a, b, dp) => (b > 0 ? Math.round((100 * a / b) * 10 ** dp) / 10 ** dp : null);
+      const get = (k) => roi.find((r) => r.k === k && r.mo === 'ALL') || {};
+      return basis.map((b) => {
+        const d = get(b.place_id), p = get('PEERS:' + b.place_id);
+        const ps = n(p.stores);
+        return {
+          place_id: b.place_id,
+          store: b.store,
+          calls_pm: n(b.calls_pm),
+          advisors: n(b.advisors),
+          peers: n(b.peers),
+          heat_rate: pct(n(d.heat_cust), n(d.eng_cust), 2),
+          peer_heat_rate: pct(n(p.heat_cust), n(p.eng_cust), 2),
+          heat_return_share: pct(n(d.heat_ret), n(d.heat_cust), 1),
+          peer_heat_return_share: pct(n(p.heat_ret), n(p.heat_cust), 1),
+          median_response_min: d.rt_med == null ? null : +d.rt_med,
+          peer_median_response_min: p.rt_med == null ? null : +p.rt_med,
+          numa_appts: n(d.numa_appts),
+          peer_numa_appts_per_store: ps ? Math.round(n(p.numa_appts) / ps) : null,
+          return_visit_share: pct(n(d.ret_visits), n(d.visits), 1),
+          peer_return_visit_share: pct(n(p.ret_visits), n(p.visits), 1),
+          repeat_delighted_share: pct(n(d.repeat_delight), n(d.repeat_cust), 1),
+          peer_repeat_delighted_share: pct(n(p.repeat_delight), n(p.repeat_cust), 1),
+        };
+      });
+    },
+  });
+</script>
+
+<script>
+  window.dyFmt = (v, f) => {
+    if (v == null || Number.isNaN(+v)) return '—';
+    v = +v;
+    if (f === 'int') return d3.format(',')(Math.round(v));
+    if (f === 'pct1') return v.toFixed(1) + '%';
+    if (f === 'pct2') return v.toFixed(2) + '%';
+    if (f === 'min') return d3.format(',')(v) + ' min';
+    return d3.format(',')(v);
+  };
+  window.dyMonth = (mo) => {
+    const [y, m] = mo.split('-').map(Number);
+    const s = d3.utcFormat('%b')(new Date(Date.UTC(y, m - 1, 1)));
+    return mo === d3.max(window.dyMonths || [mo]) && m === 12 ? s + '*' : s;
+  };
+
+  dash.draw('v', (el) => {
+    const src = dash.data(el.dataset.source);
+    el.classList.toggle('dash-skeleton', src.status === 'loading');
+    if (src.status !== 'ok' || !src.data || !src.data.length) { el.textContent = '—'; return; }
+    el.textContent = window.dyFmt(src.data[+el.dataset.row || 0][el.dataset.field], el.dataset.fmt);
+  });
+
+  dash.draw('err', (el) => {
+    const s = dash.data(el.dataset.source).status;
+    el.hidden = s !== 'error';
+    el.textContent = s === 'error' ? 'This table could not load. Open Sources to see why.' : '';
+  });
+
+  const SPECS = {
+    heat: { stack: [['heat_returned', 'Came back', 0], ['heat_not_returned', 'Not yet', 1]], fmt: 'int' },
+    heatrate: { line: ['heat_rate', 'Dyer'], peer: ['peer_heat_rate', 'Peers'], fmt: 'pct2' },
+    rt: { line: ['median_response_min', 'Dyer'], peer: ['peer_median_response_min', 'Typical peer store'], fmt: 'num' },
+    appts: { stack: [['numa_appts', 'Numa-booked', 0]], fmt: 'int' },
+    apptsps: { line: ['numa_appts_per_store', 'Dyer avg store'], peer: ['peer_numa_appts_per_store', 'Peer avg store'], fmt: 'num' },
+    returns: { stack: [['return_visits', 'Return visits', 0]], fmt: 'int' },
+    returnshare: { line: ['return_visit_share', 'Dyer'], peer: ['peer_return_visit_share', 'Peers'], fmt: 'pct1' },
+    repeat: { stack: [['repeat_delighted', 'Great LiveCSI / Gold', 0], ['repeat_other', 'Other', 1]], fmt: 'int' },
+    positive: { line: ['positive_csi_share', 'Dyer'], peer: ['peer_positive_csi_share', 'Peers'], fmt: 'pct1' },
+  };
+
+  dash.draw('chart', (el) => {
+    const src = dash.data('monthly');
+    el.classList.toggle('dash-skeleton', src.status === 'loading');
+    if (src.status !== 'ok' || !src.data || !src.data.length) {
+      el.textContent = src.status === 'error' ? 'This chart could not load. Open Sources to see why.' : '—';
+      return;
+    }
+    const rows = src.data;
+    window.dyMonths = rows.map((r) => r.mo);
+    const spec = SPECS[el.dataset.chart];
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), H = 220;
+    const m = { t: 18, r: 10, b: 24, l: 44 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.mo)).range([m.l, W - m.r]).padding(0.25);
+    const vals = [];
+    rows.forEach((r) => {
+      if (spec.stack) vals.push(d3.sum(spec.stack, (s) => +r[s[0]] || 0));
+      if (spec.line) vals.push(+r[spec.line[0]] || 0);
+      if (spec.peer) vals.push(+r[spec.peer[0]] || 0);
+    });
+    const y = d3.scaleLinear().domain([0, (d3.max(vals) || 1) * 1.12]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', el.closest('.dy-card').querySelector('h3').textContent + ', by month');
+    const tf = spec.fmt === 'pct1' || spec.fmt === 'pct2' ? (v) => v + '%' : d3.format('~s');
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(tf)).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat(window.dyMonth).tickSizeOuter(0));
+
+    if (spec.stack) {
+      rows.forEach((r) => {
+        let acc = 0;
+        spec.stack.forEach(([f, , c]) => {
+          const v = +r[f] || 0;
+          svg.append('rect').attr('x', x(r.mo)).attr('width', x.bandwidth())
+            .attr('y', y(acc + v)).attr('height', Math.max(0, y(acc) - y(acc + v))).style('fill', dash.colors[c]);
+          acc += v;
+        });
+        svg.append('text').attr('x', x(r.mo) + x.bandwidth() / 2).attr('y', y(acc) - 4).attr('text-anchor', 'middle')
+          .text(d3.format(',')(acc));
+      });
+    }
+    const line = (f) => d3.line().defined((r) => r[f] != null).x((r) => x(r.mo) + x.bandwidth() / 2).y((r) => y(+r[f]));
+    if (spec.peer) {
+      svg.append('path').datum(rows).attr('d', line(spec.peer[0])).style('fill', 'none')
+        .style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 2).style('stroke-dasharray', '5 4');
+    }
+    if (spec.line) {
+      svg.append('path').datum(rows).attr('d', line(spec.line[0])).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
+      svg.selectAll('circle.pt').data(rows.filter((r) => r[spec.line[0]] != null)).join('circle').attr('class', 'pt')
+        .attr('cx', (r) => x(r.mo) + x.bandwidth() / 2).attr('cy', (r) => y(+r[spec.line[0]])).attr('r', 3.5).style('fill', dash.colors[0]);
+    }
+
+    const tip = d3.select(el).append('div').attr('class', 'dy-tip').style('display', 'none');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.mo) - (x.step() - x.bandwidth()) / 2).attr('width', x.step())
+      .attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, r) => {
+        const items = [];
+        if (spec.stack) spec.stack.forEach(([f, lab]) => items.push([lab, window.dyFmt(r[f], spec.fmt)]));
+        if (spec.stack && spec.stack.length > 1) items.push(['Total', window.dyFmt(d3.sum(spec.stack, (s) => +r[s[0]] || 0), spec.fmt)]);
+        if (spec.line) items.push([spec.line[1], window.dyFmt(r[spec.line[0]], spec.fmt)]);
+        if (spec.peer) items.push([spec.peer[1], window.dyFmt(r[spec.peer[0]], spec.fmt)]);
+        tip.replaceChildren();
+        tip.append('div').append('b').text(d3.utcFormat('%B %Y')(new Date(r.mo + '-01T00:00:00Z')) + (r.mo.endsWith('-12') ? ' (to date)' : ''));
+        items.forEach(([a, b]) => { const d = tip.append('div'); d.append('span').text(a); d.append('b').text(b); });
+        const [px] = d3.pointer(ev, el);
+        const tw = tip.node().offsetWidth || 160;
+        tip.style('display', null).style('left', Math.min(Math.max(0, px + 12), W - tw) + 'px').style('top', '8px');
+      })
+      .on('pointerleave', () => tip.style('display', 'none'));
+  });
+
+  dash.draw('mtable', (tb) => {
+    const src = dash.data('monthly');
+    tb.replaceChildren();
+    if (src.status !== 'ok') return;
+    const cols = [['mo', 'mo'], ['customers', 'int'], ['heat_customers', 'int'], ['heat_rate', 'pct2'], ['heat_returned', 'int'], ['gold_cases', 'int'], ['numa_appts', 'int'], ['median_response_min', 'num'], ['ros', 'int'], ['return_visits', 'int'], ['new_repeat_customers', 'int'], ['repeat_delighted', 'int']];
+    src.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.mo;
+      cols.forEach(([f, fmt]) => {
+        const td = document.createElement('td');
+        td.textContent = fmt === 'mo' ? r.mo : window.dyFmt(r[f], fmt);
+        tr.append(td);
+      });
+      tb.append(tr);
+    });
+  });
+
+  dash.draw('stable', (tb) => {
+    const src = dash.data('stores');
+    tb.replaceChildren();
+    if (src.status !== 'ok') return;
+    const cols = [['store', 's'], ['calls_pm', 'int'], ['advisors', 'int'], ['peers', 'int'], ['heat_rate', 'pct2'], ['peer_heat_rate', 'pct2', 1], ['heat_return_share', 'pct1'], ['peer_heat_return_share', 'pct1', 1], ['median_response_min', 'num'], ['peer_median_response_min', 'num', 1], ['numa_appts', 'int'], ['peer_numa_appts_per_store', 'int', 1], ['return_visit_share', 'pct1'], ['peer_return_visit_share', 'pct1', 1], ['repeat_delighted_share', 'pct1'], ['peer_repeat_delighted_share', 'pct1', 1]];
+    src.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.place_id;
+      cols.forEach(([f, fmt, pe]) => {
+        const td = document.createElement('td');
+        td.textContent = fmt === 's' ? r[f] : window.dyFmt(r[f], fmt);
+        if (pe) td.className = 'pe';
+        tr.append(td);
+      });
+      tb.append(tr);
+    });
+  });
+</script>
